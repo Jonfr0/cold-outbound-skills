@@ -103,7 +103,11 @@ Note: Do NOT include `distribution` field — SmartLead splits evenly automatica
 
 ```
 POST /campaigns/{id}/settings           — Update settings
-     Body: { "track_settings": [...], "stop_lead_settings": "..." }
+     Body: {
+       "track_settings": [...],
+       "stop_lead_settings": "...",
+       "auto_pause_domain_leads_on_reply": true   // Company-Level Auto-Pause: pause other leads at same domain after a reply
+     }
 
 POST /campaigns/{id}/schedule           — Update schedule
      Body: { "timezone": "US/Eastern", "days_of_the_week": [1,2,3,4,5], "start_hour": "08:00", "end_hour": "17:00", "min_time_btw_emails": 8, "max_new_leads_per_day": 30 }

@@ -95,7 +95,10 @@ Inbox count:             10
 AI ESP matching:         on
 Follow-up percentage:    50%
 Unsubscribe text:        darme de baja
+Company-level auto-pause: on
 ```
+
+When one person at a company replies, other leads from the same domain in that campaign are paused. Smartlead ignores public domains (gmail.com, outlook.com, etc.). This is enabled via `auto_pause_domain_leads_on_reply: true` in the upload script.
 
 ### Step 4: Produce `variants.yaml`
 
@@ -207,6 +210,7 @@ Campaign is in DRAFT. Review + Start:
 - **Liquid blocks must already be final.** If the copy has missing-field fallbacks or role/company-size branches, run `/smartlead-liquid-syntax` before building the YAML. This upload skill will not validate branch logic beyond preserving the text.
 - **Spintax must already be final.** Run `/smartlead-spintax` before this step. The upload script passes `{option1|option2}` through to Smartlead unchanged.
 - **Drop `industry` and `company_size` from leads.csv.** These columns are not in the script's ALLOWED_COLS and will cause an error if present.
+- **Company-level auto-pause is on by default.** The upload script sets `auto_pause_domain_leads_on_reply: true`. When one person at a company replies, other leads from the same domain are paused. Public domains (gmail.com, outlook.com, etc.) are ignored by Smartlead.
 - **Email duplicates.** Smartlead deduplicates per campaign server-side. The stage4 waterfall also deduped — double protection.
 - **Signatures must be set manually for Gmail OAuth inboxes.** The `/email-accounts/save` API endpoint requires full SMTP credentials and cannot update Gmail OAuth accounts. Set signatures in the Smartlead UI: Settings → Email Accounts → each inbox.
 
