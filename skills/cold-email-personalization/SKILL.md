@@ -11,6 +11,7 @@ Pipeline position:
 /cold-email-generator  (sequence defined with {{variables}})
   → [HERE] /cold-email-personalization
     → enriched CSV with personalization column(s)
+      → /smartlead-liquid-syntax  (fallbacks / conditional use of fields)
       → /spam-word-checker  (spot-check personalized lines)
         → sequencer upload  (Smartlead, Instantly, Apollo, etc.)
 ```
@@ -52,7 +53,7 @@ print(f'{hits}/{len(leads)} leads ({hits/len(leads)*100:.0f}%)')
 
 **Coverage thresholds:**
 - **≥ 80%** — proceed.
-- **50–79%** — proceed with warning: uncovered leads get empty or generic output. Decide whether to exclude them or accept a fallback.
+- **50–79%** — proceed with warning: uncovered leads get empty or generic output. Decide whether to exclude them, accept a static fallback, or use `/smartlead-liquid-syntax` so Smartlead only renders the personalized branch when the field exists.
 - **< 50%** — stop. Fetch missing content first, or segment: personalize covered leads now, handle the rest separately.
 
 **If content needs to be fetched:** scrape the company websites (Spider, Serper, Playwright, or any fetch API the client has access to), or ask the user to supply a `company_description` column. Personalization quality is directly tied to content richness — generic descriptions produce generic pitches.
@@ -214,6 +215,18 @@ Map the enriched CSV column to the `{{variable}}` name in the email sequence:
 
 Use the enriched CSV from Step 6 as the upload source (not the original input CSV). Hand off to `/smartlead-campaign-upload-public` or equivalent.
 
+If any enriched field may be empty for some leads, hand off to `/smartlead-liquid-syntax` before upload. This skill creates the data; Liquid decides when and how that data renders in Smartlead.
+
+Example:
+
+```
+{{#if situation_line}}{{situation_line}}
+
+That is where we can help.{{else}}I had an idea for {{company_name}}.
+
+Mind if I share it?{{/if}}
+```
+
 ---
 
 ## Cost reference (Mode A — 50% batch discount applied)
@@ -283,5 +296,6 @@ The script does not yet support `--csv` and `--cache` flags for arbitrary paths.
 
 - `/cold-email-generator` — defines the sequence and the `{{variables}}` this skill fills
 - `/campaign-strategy` — sets the personalization angle (website observation, trade show gap, etc.)
+- `/smartlead-liquid-syntax` — adds Smartlead fallbacks and conditional branches around fields this skill generates
 - `/spam-word-checker` — spot-check generated lines before upload
 - `/smartlead-campaign-upload-public` — Smartlead upload with variable mapping

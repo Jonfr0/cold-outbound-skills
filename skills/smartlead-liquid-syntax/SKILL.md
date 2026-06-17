@@ -1,11 +1,26 @@
 ---
 name: smartlead-liquid-syntax
-description: Apply Smartlead Liquid Syntax — conditional logic and fallbacks — to cold email copy. Use this skill whenever the user asks about liquid syntax, conditional logic in Smartlead emails, fallback variables, if/else in email templates, role-based personalization, rating-triggered copy, numeric condition triggers, or missing-data fallbacks. Also trigger when a user asks "how do I personalize based on field X?", "what if the field is empty?", "how do I show different copy for founders vs managers?", "how do I handle missing first_name?", or pastes email copy that references conditional logic or branching. Trigger proactively as a follow-up recommendation after /cold-email-generator or /smartlead-spintax when data-conditional copy would materially improve the sequence.
+description: Apply Smartlead Liquid Syntax — conditional logic and fallbacks — to cold email copy. Use this skill whenever the user asks about liquid syntax, conditional logic in Smartlead emails, fallback variables, if/else in email templates, role-based personalization, rating-triggered copy, numeric condition triggers, or missing-data fallbacks. Also trigger when a user asks "how do I personalize based on field X?", "what if the field is empty?", "how do I show different copy for founders vs managers?", "how do I handle missing first_name?", or pastes email copy that references conditional logic or branching. Trigger proactively after /cold-email-generator when copy needs field-based branches, after /cold-email-personalization when generated fields may be blank for some leads, and before /smartlead-spintax so variation is added inside finalized liquid branches.
 ---
 
 # Smartlead Liquid Syntax
 
 Apply conditional logic inside Smartlead email templates to personalize copy based on available lead data — and protect against blank variables when data is missing.
+
+## Pipeline Position
+
+Liquid syntax is a template-logic layer. Keep it separate from copywriting, enrichment, and spintax:
+
+```
+/cold-email-generator          # writes the base message
+  → /cold-email-personalization # fills CSV fields when needed
+  → [HERE] /smartlead-liquid-syntax
+  → /smartlead-spintax          # adds variation inside finalized branches
+  → /spam-word-checker
+  → /smartlead-campaign-upload-public
+```
+
+Use this skill when the message needs conditional rendering at send time. Do **not** use it to invent personalization data; that belongs in `/cold-email-personalization`. Do **not** use it to vary wording randomly; that belongs in `/smartlead-spintax`.
 
 ## What It Is
 
@@ -167,12 +182,14 @@ After each block, confirm: "All `{{if}}` blocks closed. Variables match standard
 
 ## What to do next
 
-- Run `/spam-word-checker` on the final copy once liquid blocks are finalized
-- Run `/smartlead-spintax` to add variation inside branches
+- Run `/smartlead-spintax` to add variation inside finalized branches
+- Run `/spam-word-checker` on the final copy once liquid and spintax are finalized
 - Upload via `/smartlead-campaign-upload-public` — liquid syntax renders per-recipient at send time, no pre-processing needed
 
 ## Related skills
 
+- `/cold-email-generator` — writes the base copy; hand off here when fields may be blank or when role, rating, or size data should branch the message
+- `/cold-email-personalization` — creates the CSV fields this skill can branch on; use Liquid fallbacks when coverage is incomplete
 - `/smartlead-spintax` — adds send-time variation inside liquid branches
-- `/cold-email-generator` — writes the base copy; recommend liquid syntax when the lead list has role, rating, or size data worth branching on
+- `/smartlead-campaign-upload-public` — uploads templates as-is; Smartlead renders liquid per recipient at send time
 - `/spam-word-checker` — QA copy after liquid logic is in place

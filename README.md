@@ -152,17 +152,6 @@ This repo currently includes the selected cold outbound skills from the local op
 - `/humanizer`
 - `/deslop`
 
-## Not included by default
-
-The following related skills were intentionally left out of this first repo pass because they were broader, secondary, or not aligned with the current stack:
-
-- `/campaign-copywriting`
-- `/cold-email-kickoff`
-- `/cold-email-starter-kit`
-- Zapmail, Blitz, Prospeo, Google Maps, DiscoLike, competitor-engager, and auto-research skills
-
-They can be added later if the repo expands beyond the current AI ARK + Smartlead operating model.
-
 ## Compliance and safety
 
 These skills are operational guidance, not legal advice. The GDPR/LSSI-CE skill is a structured pre-send screen and documentation aid; it does not guarantee legal compliance. Always review campaigns, data sources, unsubscribe mechanics, and local requirements before sending.

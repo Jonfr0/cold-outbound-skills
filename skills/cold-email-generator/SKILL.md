@@ -722,16 +722,19 @@ Confident. Punchy. Professional. Direct. The voice of someone who has done this 
 
 After delivering the sequence, offer these as follow-up steps:
 
-1. **Liquid Syntax** — if the lead list has field data worth branching on (role/title, rating, company size, headcount), recommend `/smartlead-liquid-syntax` to add conditional personalization and fallbacks. Example: different copy for founders vs. managers, or a fallback greeting when `first_name` is missing.
+1. **Personalization fields** — if the sequence uses non-standard variables like `{{situation_line}}`, `{{website_observation}}`, or `{{custom_hook}}`, run `/cold-email-personalization` to fill those CSV columns before upload.
 
-2. **Spintax** — run `/smartlead-spintax` to add send-time variation once liquid logic is finalized.
+2. **Liquid Syntax** — if a variable might be blank, or if the lead list has data worth branching on (role/title, rating, company size, headcount), hand off to `/smartlead-liquid-syntax`. Do not write complex `{{#if}}` blocks inside this skill beyond the standard fallback greeting example.
 
-3. **Spam QA** — run `/spam-word-checker` before upload.
+3. **Spintax** — run `/smartlead-spintax` to add send-time variation once liquid logic is finalized.
 
-4. **Upload** — use `/smartlead-campaign-upload-public` to push the sequence live.
+4. **Spam QA** — run `/spam-word-checker` before upload.
+
+5. **Upload** — use `/smartlead-campaign-upload-public` to push the sequence live.
 
 ## Related skills
 
-- `/smartlead-liquid-syntax` — conditional logic and fallbacks for data-driven personalization
-- `/smartlead-spintax` — adds send-time variation to copy
+- `/cold-email-personalization` — fills any custom personalization columns this sequence depends on
+- `/smartlead-liquid-syntax` — adds conditional logic and fallbacks after the base copy is written
+- `/smartlead-spintax` — adds send-time variation after liquid logic is finalized
 - `/spam-word-checker` — flags deliverability risks in copy

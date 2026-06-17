@@ -157,6 +157,8 @@ sequences:
 
 **CRITICAL — variable names:** Smartlead's built-in personalization variables use **snake_case**, matching the lead field names. Always use `{{first_name}}` and `{{company_name}}` — never `{{firstName}}` or `{{companyName}}`. CamelCase variables are treated as custom fields and will not be auto-populated from standard lead data, causing the literal variable text to appear in sent emails.
 
+**CRITICAL — liquid and spintax are pass-through:** Do not preprocess, escape, or resolve `{{#if}}...{{else}}...{{/if}}` blocks or `{option1|option2}` spintax before upload. Smartlead renders both per recipient at send time. This skill only preserves the syntax inside the `body` string.
+
 Also copy `stage4_passed.csv` to the campaign folder, renaming columns during the copy:
 
 ```bash
@@ -202,6 +204,8 @@ Campaign is in DRAFT. Review + Start:
 - **Smartlead caps at 3 variants per step.** If the generator produced 4 Email 1 variants, ask the user to drop one before building the YAML.
 - **Body text must be single-line double-quoted strings with `<br><br>` for paragraph breaks.** The script's YAML parser does not support `|` block scalars. Smartlead runs in HTML mode — `\n` is invisible whitespace, not a line break. See CRITICAL notes above.
 - **Variable names must be snake_case.** Use `{{first_name}}` and `{{company_name}}`, not `{{firstName}}` / `{{companyName}}`. CamelCase variables won't be substituted and will appear literally in sent emails.
+- **Liquid blocks must already be final.** If the copy has missing-field fallbacks or role/company-size branches, run `/smartlead-liquid-syntax` before building the YAML. This upload skill will not validate branch logic beyond preserving the text.
+- **Spintax must already be final.** Run `/smartlead-spintax` before this step. The upload script passes `{option1|option2}` through to Smartlead unchanged.
 - **Drop `industry` and `company_size` from leads.csv.** These columns are not in the script's ALLOWED_COLS and will cause an error if present.
 - **Email duplicates.** Smartlead deduplicates per campaign server-side. The stage4 waterfall also deduped — double protection.
 - **Signatures must be set manually for Gmail OAuth inboxes.** The `/email-accounts/save` API endpoint requires full SMTP credentials and cannot update Gmail OAuth accounts. Set signatures in the Smartlead UI: Settings → Email Accounts → each inbox.
@@ -217,6 +221,8 @@ After Start:
 ## Related skills
 
 - `/cold-email-generator` — produces the email copy this skill uploads
+- `/cold-email-personalization` — produces custom CSV columns referenced by `{{custom_field}}` variables
+- `/smartlead-liquid-syntax` — finalize Smartlead fallbacks and conditional branches before upload
 - `/spam-word-checker` — run before this skill; copy must pass QA first
 - `/smartlead-spintax` — optional post-QA step for deliverability variation; run before upload
 - `/smartlead-inbox-manager` — required prep: inboxes must be tagged `active` before upload

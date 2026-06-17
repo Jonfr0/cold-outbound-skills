@@ -1,11 +1,26 @@
 ---
 name: smartlead-spintax
-description: Adds Smartlead-compatible spintax to cold email sequences for deliverability. Use this skill whenever the user asks to add spintax, spin text, add variations, or improve deliverability of email copy — especially when they mention Smartlead, cold email sequences, or paste HTML email content. Also trigger when the user says "spintax", "spin", "variations", "deliverability spintax", or references adding randomized alternatives to email copy. Works with both plain text and HTML input.
+description: Adds Smartlead-compatible spintax to cold email sequences for deliverability. Use this skill whenever the user asks to add spintax, spin text, add variations, or improve deliverability of email copy — especially when they mention Smartlead, cold email sequences, or paste HTML email content. Also trigger when the user says "spintax", "spin", "variations", "deliverability spintax", or references adding randomized alternatives to email copy. If the copy includes Smartlead liquid syntax (`{{#if}}...{{/if}}`), run this after /smartlead-liquid-syntax and add spintax inside finalized liquid branches without changing the conditional logic. Works with both plain text and HTML input.
 ---
 
 # Smartlead Spintax Skill
 
 Add deliverability-improving spintax to cold email sequences using Smartlead's syntax, without changing the meaning or tone of the original messaging.
+
+## Pipeline Position
+
+Spintax is the variation layer. It comes after the message and any Smartlead conditional logic are finalized:
+
+```
+/cold-email-generator
+  → /cold-email-personalization  (if custom fields are needed)
+  → /smartlead-liquid-syntax      (if fallbacks or branches are needed)
+  → [HERE] /smartlead-spintax
+  → /spam-word-checker
+  → /smartlead-campaign-upload-public
+```
+
+Do not use this skill to write `{{#if}}` blocks or decide fallback logic. If the copy needs field-based conditions, send it to `/smartlead-liquid-syntax` first.
 
 ## Core Concept
 
@@ -81,9 +96,33 @@ Add 2-3 options per spintax block. Target these elements:
 
 ### Never spin
 - **Smartlead variables:** `{{first_name}}`, `{{company_name}}`, `{{custom_variable}}` — leave these exactly as-is
+- **Smartlead liquid tags:** `{{#if ...}}`, `{{else}}`, `{{/if}}` — leave the condition syntax exactly as-is
 - **Signature placeholders:** `%signature%` — never touch
 - **Specific data points:** Numbers, stats, brand names, product names, pricing
 - **Technical terms or product descriptions** that need to be precise
+
+---
+
+## Combining with Liquid
+
+Liquid controls which branch renders. Spintax varies the wording inside each rendered branch.
+
+Good:
+
+```
+{{#if first_name}}
+{Hey|Hi} {{first_name}},
+{{else}}
+{Hey|Hi} there,
+{{/if}}
+```
+
+Avoid putting liquid tags inside spintax options unless the entire option is a complete, valid branch. Broken conditionals are harder to preview than broken sentences.
+
+Before returning copy that contains Liquid:
+- Confirm every `{{#if}}` still has a matching `{{/if}}`
+- Confirm spintax was added inside branch text, not inside variable names or condition operators
+- Confirm every branch still reads naturally after variation
 
 ---
 
@@ -164,5 +203,7 @@ Keep flags minimal. Only flag things that would actually hurt the email's perfor
 
 ## Related skills
 
-- `/campaign-copywriting` — writes the base copy this skill varies
+- `/cold-email-generator` — writes the base copy this skill varies
+- `/smartlead-liquid-syntax` — finalize fallbacks and conditionals before adding spintax
+- `/spam-word-checker` — run after spintax so final rendered combinations are QA'd
 - `/smartlead-campaign-upload-public` — launches the spintaxed campaign
