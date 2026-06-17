@@ -106,7 +106,9 @@ POST /campaigns/{id}/settings           — Update settings
      Body: {
        "track_settings": [...],
        "stop_lead_settings": "...",
-       "auto_pause_domain_leads_on_reply": true   // Company-Level Auto-Pause: pause other leads at same domain after a reply
+       "auto_pause_domain_leads_on_reply": true,  // Company-Level Auto-Pause: pause other leads at same domain after a reply
+       "ai_categorisation_options": [1, 4, 5, 6, 7], // Smartlead AI reply categorization category IDs
+       "bounce_autopause_threshold": "5"          // High Bounce Rate Auto-Protection at 5%
      }
 
 POST /campaigns/{id}/schedule           — Update schedule
@@ -118,6 +120,11 @@ POST /campaigns/{id}/schedule           — Update schedule
 ```
 GET  /leads/?api_key={key}&email={email}
      — Lookup lead by email address
+
+GET  /leads/fetch-categories
+     — Fetch available lead category IDs for `ai_categorisation_options`
+     Default Smartlead category IDs commonly used here:
+     1 Interested, 4 Do Not Contact, 5 Information Request, 6 Out Of Office, 7 Wrong Person
 
 POST /campaigns/{id}/leads
      — Add leads to campaign (batch up to 100)

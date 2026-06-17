@@ -96,9 +96,15 @@ AI ESP matching:         on
 Follow-up percentage:    50%
 Unsubscribe text:        darme de baja
 Company-level auto-pause: on
+AI categorization:       Smartlead AI on (Interested, Do Not Contact, Information Request, Out Of Office, Wrong Person)
+High bounce protection:  5%
 ```
 
 When one person at a company replies, other leads from the same domain in that campaign are paused. Smartlead ignores public domains (gmail.com, outlook.com, etc.). This is enabled via `auto_pause_domain_leads_on_reply: true` in the upload script.
+
+Smartlead AI reply categorization is enabled with `ai_categorisation_options: [1, 4, 5, 6, 7]`, matching the default categories: Interested, Do Not Contact, Information Request, Out Of Office, and Wrong Person.
+
+High Bounce Rate Auto-Protection is enabled with `bounce_autopause_threshold: "5"`, so Smartlead pauses the campaign if bounces hit 5%. This setting must be applied before a campaign becomes ACTIVE/PAUSED.
 
 ### Step 4: Produce `variants.yaml`
 
@@ -211,6 +217,8 @@ Campaign is in DRAFT. Review + Start:
 - **Spintax must already be final.** Run `/smartlead-spintax` before this step. The upload script passes `{option1|option2}` through to Smartlead unchanged.
 - **Drop `industry` and `company_size` from leads.csv.** These columns are not in the script's ALLOWED_COLS and will cause an error if present.
 - **Company-level auto-pause is on by default.** The upload script sets `auto_pause_domain_leads_on_reply: true`. When one person at a company replies, other leads from the same domain are paused. Public domains (gmail.com, outlook.com, etc.) are ignored by Smartlead.
+- **AI categorization is on by default.** The upload script sets `ai_categorisation_options: [1, 4, 5, 6, 7]`. Confirm the categories in Smartlead UI if the account's category IDs ever change.
+- **High bounce protection is 5% by default.** The upload script sets `bounce_autopause_threshold: "5"`. Smartlead does not allow this setting to be changed once a campaign is ACTIVE/PAUSED.
 - **Email duplicates.** Smartlead deduplicates per campaign server-side. The stage4 waterfall also deduped — double protection.
 - **Signatures must be set manually for Gmail OAuth inboxes.** The `/email-accounts/save` API endpoint requires full SMTP credentials and cannot update Gmail OAuth accounts. Set signatures in the Smartlead UI: Settings → Email Accounts → each inbox.
 

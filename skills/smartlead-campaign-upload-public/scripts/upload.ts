@@ -427,7 +427,7 @@ async function main() {
   }
   console.error(`\n  ✓ ${uploaded} leads uploaded`);
 
-  // 7. Settings (track off, stop on reply, company-level auto-pause on)
+  // 7. Settings (track off, stop on reply, reputation protection on)
   await slPost(`/campaigns/${campaignId}/settings`, {
     track_settings: ["DONT_TRACK_EMAIL_OPEN", "DONT_TRACK_LINK_CLICK"],
     stop_lead_settings: "REPLY_TO_AN_EMAIL",
@@ -436,8 +436,10 @@ async function main() {
     follow_up_percentage: 50,
     unsubscribe_text: "darme de baja",
     auto_pause_domain_leads_on_reply: true,
+    ai_categorisation_options: [1, 4, 5, 6, 7],
+    bounce_autopause_threshold: "5",
   });
-  console.error(`  ✓ Settings saved (tracking off, stop on reply, company auto-pause on, AI ESP on, 50% follow-up)`);
+  console.error(`  ✓ Settings saved (tracking off, stop on reply, company auto-pause on, AI categories on, bounce auto-pause 5%, AI ESP on, 50% follow-up)`);
 
   // 8. Schedule
   await slPost(`/campaigns/${campaignId}/schedule`, {
