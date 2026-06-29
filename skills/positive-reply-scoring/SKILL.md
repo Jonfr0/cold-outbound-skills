@@ -147,7 +147,7 @@ Benchmarks (B2B cold email):
 
 Write aggregate results to:
 ```
-~/cold-email-ai-skills/profiles/<business-slug>/scores/<campaign-id>-<YYYY-MM-DD>.json
+~/cold-email-ai-skills/profiles/<client-slug>/scores/<campaign-id>-<YYYY-MM-DD>.json
 ```
 
 This builds a history so you can trend positive reply rate over campaigns.

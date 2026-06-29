@@ -184,7 +184,7 @@ Don't jump to step 6 when step 1 is broken.
 At the end of planning, write to:
 
 ```
-~/cold-email-ai-skills/profiles/<business-slug>/experiments/YYYY-MM-DD-<name>.yaml
+~/cold-email-ai-skills/profiles/<client-slug>/experiments/YYYY-MM-DD-<name>.yaml
 ```
 
 Schema:

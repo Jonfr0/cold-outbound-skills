@@ -62,7 +62,7 @@ print(f'{hits}/{len(leads)} leads ({hits/len(leads)*100:.0f}%)')
 
 ## Step 3 — Create or review the prompt file
 
-**Prompt file path (primary):** `profiles/<client-or-campaign-slug>/personalization-<field-name>.md`
+**Prompt file path (primary):** `~/cold-email-ai-skills/profiles/<client-slug>/personalization-<field-name>.md`
 
 **If a prompt file already exists:** Read it. Confirm `field_name`, `max_tokens`, `language`, and system prompt quality match the current campaign. Show the user the system prompt and ask if anything needs adjusting before tuning.
 

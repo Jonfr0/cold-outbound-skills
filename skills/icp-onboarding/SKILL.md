@@ -21,7 +21,13 @@ Either:
 
 ## Outputs
 
-A single file: `profiles/<business-slug>/client-profile.yaml`
+A single file:
+
+```
+~/cold-email-ai-skills/profiles/<client-slug>/client-profile.yaml
+```
+
+Use `client-slug` as the stable folder-safe identifier for the client account. Do not create a second slug for the same account.
 
 ## Steps
 
@@ -126,7 +132,11 @@ created_at: <YYYY-MM-DD>
 
 ### 5. Save + confirm
 
-Save to `profiles/<business-slug>/client-profile.yaml` inside the project directory.
+Save to:
+
+```
+~/cold-email-ai-skills/profiles/<client-slug>/client-profile.yaml
+```
 
 Print the yaml back to the user and ask "look right?" before ending the conversation.
 
@@ -143,9 +153,12 @@ Print the yaml back to the user and ask "look right?" before ending the conversa
 
 With `client-profile.yaml` confirmed, run `/ai-ark-list-builder` — it reads the ICP hard filters and builds the search recipe in AI ARK. From there the list flows into `input/` and through the pipeline.
 
+Before launching the campaign, run `/reply-bot-onboarding` for the same `client-slug`. It reuses this `client-profile.yaml` for offer and ICP context, then captures the reply-specific pieces this skill does not cover: voice samples, booking link, approval route, and escalation rules.
+
 ## Related skills
 
 - `/outbound-viability-check` — should be run before this skill (Step 0 gate)
 - `/ai-ark-list-builder` — reads `client-profile.yaml` and builds the AI ARK search recipe
 - `/campaign-strategy` — also reads `client-profile.yaml` for targeting and offer context
 - `/lead-magnet-brainstorm` — invoke if the user can't name a lead magnet in question 10
+- `/reply-bot-onboarding` — run before launch to configure reply handling for the same `client-slug`

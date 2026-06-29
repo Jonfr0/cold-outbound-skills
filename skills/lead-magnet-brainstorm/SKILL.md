@@ -170,8 +170,8 @@ Pick based on:
 
 Save the full brainstorm + top picks to:
 ```
-profiles/niches/<slug>/lead-magnets.md        # for a built niche list
-profiles/clients/<client-slug>/lead-magnets.md  # for client work
+profiles/niches/<slug>/lead-magnets.md                         # for a built niche list
+~/cold-email-ai-skills/profiles/<client-slug>/lead-magnets.md   # for client work
 ```
 
 If the user is coming from `icp-onboarding`, update their `client-profile.yaml` with the chosen magnet:

@@ -186,8 +186,8 @@ One campaign. If the user wants to test two angles, that is two separate runs of
 ## Output location
 
 ```
-profiles/niches/<slug>/campaign-strategy.md     # for a built list
-profiles/clients/<client-slug>/campaign-strategy.md   # for client work
+profiles/niches/<slug>/campaign-strategy.md                              # for a built niche list
+~/cold-email-ai-skills/profiles/<client-slug>/campaign-strategy.md       # for client work
 ```
 
 ---

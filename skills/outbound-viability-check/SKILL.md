@@ -328,7 +328,7 @@ NEXT STEP
 If working within a named client or campaign folder, save the verdict to:
 
 ```
-profiles/<client-slug>/viability-verdict.yaml
+~/cold-email-ai-skills/profiles/<client-slug>/viability-verdict.yaml
 ```
 
 Minimal schema:

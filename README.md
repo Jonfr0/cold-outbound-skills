@@ -15,7 +15,7 @@ Use these skills when you want an AI agent to follow a repeatable outbound proce
 - Write concise permission-based cold email copy.
 - Add personalization, spintax, and Smartlead conditional logic without breaking templates.
 - Check deliverability, GDPR/LSSI-CE hygiene, and campaign readiness before sending.
-- Upload campaigns to Smartlead as drafts, then measure replies and iterate.
+- Prepare reply handling before launch, upload campaigns to Smartlead as drafts, then measure replies and iterate.
 
 They are not a magic send button. They assume a human operator reviews strategy, copy, compliance, and Smartlead campaign drafts before anything goes live.
 
@@ -33,6 +33,28 @@ cold-outbound-skills/
 ```
 
 Each folder under `skills/` is a standalone skill. The required file is `SKILL.md`; some skills include helper scripts or reference files.
+
+## Profile routes
+
+Use `client-slug` for every client-level output. A `client-slug` is the stable folder-safe identifier for one client account, for example `acme-revops`.
+
+Canonical client root:
+
+```text
+~/cold-email-ai-skills/profiles/<client-slug>/
+```
+
+Client-level skills should write under that root:
+
+```text
+~/cold-email-ai-skills/profiles/<client-slug>/client-profile.yaml
+~/cold-email-ai-skills/profiles/<client-slug>/reply-bot/
+~/cold-email-ai-skills/profiles/<client-slug>/scores/
+~/cold-email-ai-skills/profiles/<client-slug>/experiments/
+~/cold-email-ai-skills/profiles/<client-slug>/compliance/
+```
+
+Use `client-slug` only for client work. Do not create a second slug for the same account.
 
 ## Installation
 
@@ -73,10 +95,11 @@ flowchart LR
   personalize[cold-email-personalization]
   spam[spam-word-checker]
   compliance[gdpr-compliance-check]
+  replyBot[reply-bot-onboarding]
   send[smartlead-campaign-upload-public]
   measure[positive-reply-scoring]
 
-  viability --> intake --> listBuild --> waterfall --> gate --> qa --> strategy --> copy --> personalize --> spam --> compliance --> send --> measure
+  viability --> intake --> listBuild --> waterfall --> gate --> qa --> strategy --> copy --> personalize --> spam --> compliance --> replyBot --> send --> measure
 ```
 
 ## Skill catalog
@@ -97,12 +120,13 @@ flowchart LR
 | 11 | `/gdpr-compliance-check` | Screen Spain/EU campaigns for GDPR legitimate interest and LSSI-CE hygiene. |
 | 12 | `/smartlead-spintax` | Add Smartlead spintax variation while preserving meaning and grammar. |
 | 13 | `/smartlead-liquid-syntax` | Add Smartlead conditional logic and fallbacks with Liquid-style if/else blocks. |
-| 14 | `/smartlead-campaign-upload-public` | Create a Smartlead DRAFT campaign from approved copy and a verified lead CSV. |
-| 15 | `/smartlead-api` | Reference Smartlead API endpoints, payloads, and rate-limit patterns. |
-| 16 | `/smartlead-inbox-manager` | Manage Smartlead inbox warmup, tags, signatures, and health checks. |
-| 17 | `/positive-reply-scoring` | Classify replies and calculate positive reply rate after campaigns go live. |
-| 18 | `/experiment-design` | Design single-variable cold email tests once baseline campaign data exists. |
-| 19 | `/cold-email-weekly-rhythm` | Run the ongoing weekly operating cadence for cold email programs. |
+| 14 | `/reply-bot-onboarding` | Capture the client-specific reply profile, booking link, voice, and escalation rules before launch. |
+| 15 | `/smartlead-campaign-upload-public` | Create a Smartlead DRAFT campaign from approved copy and a verified lead CSV. |
+| 16 | `/smartlead-api` | Reference Smartlead API endpoints, payloads, and rate-limit patterns. |
+| 17 | `/smartlead-inbox-manager` | Manage Smartlead inbox warmup, tags, signatures, and health checks. |
+| 18 | `/positive-reply-scoring` | Classify replies and calculate positive reply rate after campaigns go live. |
+| 19 | `/experiment-design` | Design single-variable cold email tests once baseline campaign data exists. |
+| 20 | `/cold-email-weekly-rhythm` | Run the ongoing weekly operating cadence for cold email programs. |
 | Ops | `/email-deliverability-audit` | Audit authentication, inbox health, and performance risks. |
 | Ops | `/deliverability-incident-response` | Triage spam placement, bounce spikes, blacklists, and warmup failures. |
 | Ops | `/deliverability-test-public` | Compare deliverability by inbox type using Smartlead campaign data. |
@@ -118,6 +142,7 @@ The core workflow assumes:
 - Website evidence is used for ICP gating.
 - Smartlead is the sending platform.
 - OpenAI Batch may be used for large-scale ICP scoring.
+- Reply handling is configured before launch so positive replies are not improvised after the campaign is live.
 - Humans review campaign drafts before launch.
 
 Some skills are Smartlead-specific. Others, such as viability checks, copy generation, list QA, lead magnets, and experiment design, can be adapted to other sending tools.
@@ -140,6 +165,7 @@ This repo currently includes the selected cold outbound skills from the local op
 - `/gdpr-compliance-check`
 - `/smartlead-spintax`
 - `/smartlead-liquid-syntax`
+- `/reply-bot-onboarding`
 - `/smartlead-campaign-upload-public`
 - `/smartlead-api`
 - `/smartlead-inbox-manager`

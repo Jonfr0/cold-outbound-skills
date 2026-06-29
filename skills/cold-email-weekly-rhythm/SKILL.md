@@ -89,7 +89,7 @@ For each one:
    - **Middling (near baseline):** iterate on copy or list — run `/experiment-design` Monday to plan the next variant
    - **Loser (<50% of baseline):** kill it. Document why in the experiment log.
 
-4. Log the result in `profiles/<slug>/experiments/<YYYY-MM-DD>-<campaign>.json`:
+4. Log the result in `~/cold-email-ai-skills/profiles/<client-slug>/experiments/<YYYY-MM-DD>-<campaign>.json`:
    - `positive_reply_rate`, `reply_rate`, `bounce_rate`
    - Your decision (keep / iterate / kill) + reasoning
    - Hypothesis for next iteration (if iterating)
@@ -161,7 +161,7 @@ Read all `experiments/*.json` from the last quarter. Identify patterns:
 - Which copy angles resonated (Observation → Implication? Pain? Social proof?)
 - Which ICP archetypes converted best?
 
-**Output:** a 1-page Q<N> retrospective saved to `profiles/<slug>/retrospectives/<YYYY>-Q<N>.md` with:
+**Output:** a 1-page Q<N> retrospective saved to `~/cold-email-ai-skills/profiles/<client-slug>/retrospectives/<YYYY>-Q<N>.md` with:
 
 - Top 3 campaigns + what made them work
 - Bottom 3 campaigns + what to avoid

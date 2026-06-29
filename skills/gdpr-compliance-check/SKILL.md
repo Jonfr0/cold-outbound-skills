@@ -142,7 +142,7 @@ Write the outcome of each part in plain language — this is the artifact that
 demonstrates accountability if AEPD (or any DPA) ever asks. Save the filled template to:
 
 ```
-profiles/<client-slug>/compliance/<campaign-slug>-lia.md
+~/cold-email-ai-skills/profiles/<client-slug>/compliance/<campaign-slug>-lia.md
 ```
 
 ---
@@ -258,7 +258,7 @@ LAYER 3 — LIA
   Purpose test:    [1-2 lines]
   Necessity test:  [1-2 lines]
   Balancing test:  [1-2 lines]
-  Saved to:        profiles/<client-slug>/compliance/<campaign-slug>-lia.md
+  Saved to:        ~/cold-email-ai-skills/profiles/<client-slug>/compliance/<campaign-slug>-lia.md
 
 LAYER 4 — JURISDICTION
   Markets targeted: [Spain / Spain + others]
@@ -314,7 +314,7 @@ LAYER 3 — LIA
   Balancing test:  Tight role-based targeting, capped 3-step cadence, low-friction
                    opt-out. Surprise risk is low for the 328 corporate addresses.
 
-  Saved to: profiles/acme-wellness/compliance/hr-directors-q3-lia.md
+  Saved to: ~/cold-email-ai-skills/profiles/acme-wellness/compliance/hr-directors-q3-lia.md
 
 LAYER 4 — JURISDICTION
   Markets targeted: Spain only
@@ -365,7 +365,7 @@ LAYER 3 — LIA
                    relevance claim across 1,200 contacts. Germany's stricter read
                    compounds this for that segment specifically.
 
-  Saved to: profiles/cfo-partners/compliance/finance-leaders-eu-lia.md
+  Saved to: ~/cold-email-ai-skills/profiles/cfo-partners/compliance/finance-leaders-eu-lia.md
 
 LAYER 4 — JURISDICTION
   Markets targeted: Spain + Germany
@@ -429,8 +429,8 @@ NEXT STEP
 ## Save Location
 
 ```
-profiles/<client-slug>/compliance/<campaign-slug>-lia.md       (filled LIA)
-profiles/<client-slug>/compliance/<campaign-slug>-verdict.yaml (machine-readable verdict)
+~/cold-email-ai-skills/profiles/<client-slug>/compliance/<campaign-slug>-lia.md       (filled LIA)
+~/cold-email-ai-skills/profiles/<client-slug>/compliance/<campaign-slug>-verdict.yaml (machine-readable verdict)
 ```
 
 Minimal verdict schema:
