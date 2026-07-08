@@ -68,7 +68,7 @@ XYZ is used *inside* every template — it's the underlying way to articulate th
 
 Bad offer (un-anchored): *"We can handle all of your email marketing."*
 Good offer (benefit-anchored): *"We can add 15 sales calls to your calendar each month by managing your email list."*
-Better (case study + benefit): *"We can add up to 30 calls to your calendar — just like we did for Daniel Fazio."*
+Better (case study + benefit): *"We can add up to 30 calls to your calendar, just like we did for Daniel Fazio."*
 Best (guarantee + benefit): *"20 booked sales calls in 90 days on performance, or you don't pay."*
 
 ---
@@ -87,7 +87,8 @@ These apply to **every** email you write across every framework.
 8. **Specific targeting drives the opener.** "Roofers in Tampa" not "roofers." "Cosmetics brands" not "e-com." Use the specificity in the personalization line.
 9. **One job per email.** Each email makes one point and one ask. Don't cram.
 10. **Signal-first when applicable.** If the user provided a recent signal (funding round, hiring, tech stack, product launch), lead with it — never with a generic compliment.
-11. **Sequencer-ready line breaks.** Every email must be formatted with each sentence (or short logical clause) on its own line, separated by a blank line. This is how it will render when pasted into the user's sequencer (Smartlead, Instantly, Apollo, Lemlist, etc.) and dramatically improves scannability. Never write paragraph blocks. The opener gets its own line, each beat gets its own line, the CTA gets its own line, the signoff gets its own line.
+11. **Sequencer-ready line breaks.** Every email must be formatted with each sentence (or short logical clause) on its own line, separated by a blank line. This is how it will render when pasted into Smartlead and dramatically improves scannability. Never write paragraph blocks. The opener gets its own line, each beat gets its own line, the CTA gets its own line, the signoff gets its own line.
+12. **No em dashes in email copy.** They read as AI-polished and `/spam-word-checker` bans them. Use a comma, a period, or restructure the sentence.
 
 Correct formatting example:
 
@@ -212,7 +213,7 @@ Pose as a consumer or observer who found a specific flaw, then pivot to the pitc
 ```
 Hey {{first_name}},
 
-I opted into {{company_name}}'s email list to grab the 10% off code and noticed the welcome sequence took 4 hours to send the first email — that's likely costing you 15–20% of new-list revenue.
+I opted into {{company_name}}'s email list to grab the 10% off code and noticed the welcome sequence took 4 hours to send the first email. That's likely costing you 15–20% of new-list revenue.
 
 I recorded a quick Loom breaking down the fix.
 
@@ -227,7 +228,7 @@ Numbered, brief, respect-time approach. Two beats only.
 ```
 Hey {{first_name}},
 
-I know you're busy — two quick things:
+I know you're busy, so two quick things:
 
 1. We can book {{company_name}} 20 calls/month with companies actively shopping social media marketing.
 
@@ -244,7 +245,7 @@ Open by referencing a specific signal about their company (funding, growth, hiri
 ```
 Hey {{first_name}},
 
-saw {{company_name}} closed the Series B last month — congrats.
+saw {{company_name}} closed the Series B last month, congrats.
 
 Usually when companies hit that stage, outbound becomes the bottleneck before SDR headcount catches up.
 
@@ -271,7 +272,7 @@ Hey {{first_name}},
 
 quick follow-up.
 
-Helped a Series B SaaS company go from 0 to 40+ qualified meetings/month using signal-based outbound — same playbook would map to {{company_name}}.
+Helped a Series B SaaS company go from 0 to 40+ qualified meetings/month using signal-based outbound. The same playbook would map to {{company_name}}.
 
 Worth a quick look?
 ```
@@ -303,7 +304,7 @@ Mind if I share the CSV here so your team can dial them?
 ```
 {{first_name}},
 
-I recorded a video walking through how we'd book {{company_name}} 15 calls a month — same play we ran for [Case Study].
+I recorded a video walking through how we'd book {{company_name}} 15 calls a month, same play we ran for [Case Study].
 
 Mind if I send it over?
 ```
@@ -315,7 +316,7 @@ Hey {{first_name}},
 
 quick follow-up.
 
-Helped [Similar Company] go from 0 to 40+ qualified meetings/month with this exact play — same setup would map to {{company_name}}.
+Helped [Similar Company] go from 0 to 40+ qualified meetings/month with this exact play. The same setup would map to {{company_name}}.
 
 Worth a quick look?
 ```
@@ -337,7 +338,7 @@ I made a portfolio of our best-performing creatives and want to make sure it get
 
 I have the list of 50 phone number leads pulled up in front of me.
 
-Last note from me — mind if I share it here so you can see if this might be a fit?
+Last note from me. Mind if I share it here so you can see if this might be a fit?
 ```
 
 ---

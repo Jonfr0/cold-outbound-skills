@@ -1,6 +1,6 @@
 ---
 name: cold-email-personalization
-description: Generate per-lead personalization fields for cold email at scale (website observations, situation lines, custom hooks). Supports prompt tuning on samples before batch enrichment. When enrich_personalization.py is present in the workspace, uses Anthropic Message Batches (Claude Haiku) for lists of 20+ leads. Falls back to inline or Task sub-agent generation for small lists (<20) or prompt development. Use when filling {{variables}} in a cold email sequence, "personalize the list", "generate website observations", "enrich leads for Smartlead/Instantly", or after /cold-email-generator when copy uses per-company lines.
+description: Generate per-lead personalization fields for cold email at scale (website observations, situation lines, custom hooks). Supports prompt tuning on samples before batch enrichment. When enrich_personalization.py is present in the workspace, uses Anthropic Message Batches (Claude Haiku) for lists of 20+ leads. Falls back to inline or Task sub-agent generation for small lists (<20) or prompt development. Use when filling {{variables}} in a cold email sequence, "personalize the list", "generate website observations", "enrich leads for Smartlead", or after /cold-email-generator when copy uses per-company lines.
 ---
 
 # Cold Email Personalization
@@ -13,7 +13,7 @@ Pipeline position:
     → enriched CSV with personalization column(s)
       → /smartlead-liquid-syntax  (fallbacks / conditional use of fields)
       → /spam-word-checker  (spot-check personalized lines)
-        → sequencer upload  (Smartlead, Instantly, Apollo, etc.)
+        → Smartlead upload  (/smartlead-campaign-upload-public)
 ```
 
 Also valid earlier: run a small sample here first when prototyping a personalization angle before the full sequence is written.
@@ -56,7 +56,7 @@ print(f'{hits}/{len(leads)} leads ({hits/len(leads)*100:.0f}%)')
 - **50–79%** — proceed with warning: uncovered leads get empty or generic output. Decide whether to exclude them, accept a static fallback, or use `/smartlead-liquid-syntax` so Smartlead only renders the personalized branch when the field exists.
 - **< 50%** — stop. Fetch missing content first, or segment: personalize covered leads now, handle the rest separately.
 
-**If content needs to be fetched:** scrape the company websites (Spider, Serper, Playwright, or any fetch API the client has access to), or ask the user to supply a `company_description` column. Personalization quality is directly tied to content richness — generic descriptions produce generic pitches.
+**If content needs to be fetched:** run `python3 stage2_icp_gate.py fetch` from the engine root to populate the website cache, scrape via Apify or the WebFetch tool, or ask the user to supply a `company_description` column. Personalization quality is directly tied to content richness — generic descriptions produce generic pitches.
 
 ---
 
@@ -207,11 +207,13 @@ Read 5 random rows from the enriched CSV. Check for:
 
 Map the enriched CSV column to the `{{variable}}` name in the email sequence:
 
-| Column in CSV | Variable in sequence | Example sequencer |
-|---|---|---|
-| `website_observation` | `{{websiteObservation}}` | Smartlead |
-| `situation_line` | `{{situationLine}}` | Smartlead |
-| `custom_hook` | `{{custom1}}` | Instantly |
+| Column in CSV | Variable in sequence |
+|---|---|
+| `website_observation` | `{{websiteObservation}}` |
+| `situation_line` | `{{situationLine}}` |
+| `custom_hook` | `{{custom_hook}}` |
+
+Smartlead exposes any CSV column as `{{column_name}}` — the column header becomes the variable name.
 
 Use the enriched CSV from Step 6 as the upload source (not the original input CSV). Hand off to `/smartlead-campaign-upload-public` or equivalent.
 
@@ -272,6 +274,8 @@ Adjust `--content-chars` (default 2500) to trade content richness for cost. Do n
 ---
 
 ## Workspace adapter (optional)
+
+> **Engine root:** `enrich_personalization.py` and `stage2_icp_gate.py` live in the pipeline workspace at `~/Desktop/project/`. Run the commands below from that directory; `output/…` and `prompts/…` paths are relative to it.
 
 If the workspace contains `enrich_personalization.py`, it adapts this skill to a specific repo layout. Current flags and paths:
 

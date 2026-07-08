@@ -1,9 +1,11 @@
 ---
 name: icp-prompt-builder
-description: Build and tune the Stage 2 ICP gate prompt for a single niche. Covers the full loop: manual sample review against website evidence → prompt file edit → preview payload inspection → submit gate → optional post-batch QA spotcheck. Uses OpenAI Batch API (gpt-5-nano) for scoring. One niche per invocation. Run before stage2_icp_gate.py submit and optionally after stage2_icp_gate.py collect.
+description: Build and tune the Stage 2 ICP gate prompt for a single niche. Covers the full loop: manual sample review against website evidence → prompt file edit → preview payload inspection → submit gate → optional post-batch QA spotcheck. Uses OpenAI Batch API (gpt-5-nano) for scoring. One niche per invocation. Run before stage2_icp_gate.py submit and optionally after stage2_icp_gate.py collect. Triggers on "tune the ICP prompt", "build the stage 2 gate prompt", "review ICP scoring samples".
 ---
 
 # ICP Prompt Builder
+
+> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `~/Desktop/project/`. Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
 
 Builds and tunes the per-niche ICP gate prompt used by `stage2_icp_gate.py`. Covers both phases: tuning before submit and QA after batch results come back.
 
@@ -21,8 +23,8 @@ Before any review, print a session header:
 Niche:          <niche name>
 Prompt file:    prompts/stage2_<slug>.md  [exists / does not exist]
 Prompt version: <prompt_version field from file, or "none yet">
-Viability:      <go / go_with_constraints — from CLAUDE.md niche table>
-Operating profile: docs/agency-operating-profile.md
+Viability:      <go / go_with_constraints — from the niche table in ~/Desktop/project/CLAUDE.md>
+Operating profile: ~/Desktop/project/docs/agency-operating-profile.md
 ```
 
 If the prompt file does not exist yet, start at Phase 1 (Build). If it already exists, ask whether to continue tuning, skip to preview, or go straight to post-batch QA.
@@ -34,7 +36,7 @@ If the prompt file does not exist yet, start at Phase 1 (Build). If it already e
 ### Step 1 — Read context
 
 Before writing anything, read:
-- `docs/agency-operating-profile.md` — agency offer, ICP framing, tone constraints
+- `~/Desktop/project/docs/agency-operating-profile.md` — agency offer, ICP framing, tone constraints
 - Any existing `prompts/stage2_*.md` files — use them as structural reference, not content
 
 Do NOT copy another niche's PASS/FAIL criteria. Each niche needs its own vertical-specific logic.

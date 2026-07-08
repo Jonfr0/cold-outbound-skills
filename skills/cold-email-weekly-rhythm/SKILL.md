@@ -5,7 +5,7 @@ description: Operational playbook for running cold email continuously. Prescribe
 
 # Cold Email Weekly Rhythm
 
-Having 29 cold email skills doesn't help if you don't run them on a schedule. This is that schedule.
+Having 26 cold email skills doesn't help if you don't run them on a schedule. This is that schedule.
 
 **This is a pure playbook.** No scripts, no automatic reminders. You put the rhythm on your own calendar (Step 1 below) and run the prescribed skill at the prescribed time. That's the entire system.
 
@@ -47,7 +47,7 @@ Open Google Calendar / Outlook / Apple Reminders / whatever you actually look at
 **Action:**
 
 - If any campaign failed the 1% rule: run `/deliverability-incident-response` → triage decision tree
-- If bounce rate spiked above 2%: pause the offending campaign immediately, then triage
+- If bounce rate spiked above 2%: investigate immediately (list quality + affected inboxes); above 5%: pause the offending campaign (Smartlead auto-pause fires at 5%), then triage
 - If everything clean: log the check in a weekly journal, close the tab
 
 ---
@@ -104,7 +104,7 @@ For each one:
 
 ```bash
 # Within /smartlead-inbox-manager skill:
-npx tsx scripts/list-health.ts --all --out=health-$(date +%Y-%m-%d).csv
+npx tsx skills/smartlead-inbox-manager/scripts/list-health.ts --all --out=health-$(date +%Y-%m-%d).csv
 ```
 
 **Review the CSV:**
@@ -117,15 +117,15 @@ npx tsx scripts/list-health.ts --all --out=health-$(date +%Y-%m-%d).csv
 
 ```bash
 # Retire failing inboxes
-npx tsx scripts/tag-inboxes.ts --ids=X,Y,Z --add-tag=retired --remove-tag=active
-npx tsx scripts/set-warmup.ts --mode=disable --ids=X,Y,Z
+npx tsx skills/smartlead-inbox-manager/scripts/tag-inboxes.ts --ids=X,Y,Z --add-tag=retired --remove-tag=active
+npx tsx skills/smartlead-inbox-manager/scripts/set-warmup.ts --mode=disable --ids=X,Y,Z
 
 # Promote insurance inboxes to active
-npx tsx scripts/tag-inboxes.ts --ids=A,B,C --add-tag=active --remove-tag=insurance
-npx tsx scripts/set-warmup.ts --mode=disable --ids=A,B,C
+npx tsx skills/smartlead-inbox-manager/scripts/tag-inboxes.ts --ids=A,B,C --add-tag=active --remove-tag=insurance
+npx tsx skills/smartlead-inbox-manager/scripts/set-warmup.ts --mode=disable --ids=A,B,C
 ```
 
-**If insurance pool is getting thin (<5 inboxes available to rotate in):** kick off a new domain purchase cycle via `/zapmail-domain-setup-public`. It takes ~2 weeks from purchase to sendable, so you need to start early.
+**If insurance pool is getting thin (<5 inboxes available to rotate in):** kick off a new domain purchase + inbox provisioning cycle with your registrar and inbox provider. It takes ~2 weeks from purchase to sendable (warmup included), so you need to start early.
 
 ---
 
@@ -134,7 +134,7 @@ npx tsx scripts/set-warmup.ts --mode=disable --ids=A,B,C
 **Run:** the Smart Delivery spam placement test from `/email-deliverability-audit`:
 
 ```bash
-npx tsx scripts/run-spam-test.ts --campaign-id=<highest volume active campaign> --senders=100
+npx tsx skills/email-deliverability-audit/scripts/run-spam-test.ts --campaign-id=<highest volume active campaign> --senders=100
 ```
 
 (Will use G Suite + Office365 provider pools. 100 senders is a sweet spot — large enough for statistical signal, small enough to avoid API stalls.)
@@ -146,9 +146,10 @@ npx tsx scripts/run-spam-test.ts --campaign-id=<highest volume active campaign> 
 
 **Action:**
 
-- **≥90% inbox placement:** great. Keep doing what you're doing.
-- **80-90%:** yellow. Look at spam-filter-details. Start fixing the highest-frequency trigger next week.
-- **<80%:** red. Pause the campaign, run `/deliverability-incident-response`, fix before sending more.
+- **≥90% inbox placement:** green. Keep doing what you're doing.
+- **80-90%:** acceptable — monitor. Look at spam-filter-details; start fixing the highest-frequency trigger next week.
+- **70-80%:** investigate now. Run `/deliverability-incident-response` while the campaign keeps sending.
+- **<70%:** red. Pause the campaign, run `/deliverability-incident-response`, fix before sending more.
 
 ---
 
@@ -197,4 +198,3 @@ This skill IS the loop. Your next action is the next calendar event on your list
 - `/smartlead-inbox-manager` — the biweekly inbox rotation
 - `/deliverability-incident-response` — when the Monday audit flags something
 - `/experiment-design` — the quarterly retrospective feeds into this
-- `/zapmail-domain-setup-public` — when insurance pool runs low

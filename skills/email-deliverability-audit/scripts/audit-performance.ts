@@ -4,7 +4,7 @@
  *
  * Applies the 1% rule:
  *   - flag_low_reply = TRUE if sent >= 200 AND reply_rate < 1%
- *   - flag_high_bounce = TRUE if sent >= 50 AND bounce_rate > 3%
+ *   - flag_high_bounce = TRUE if sent >= 50 AND bounce_rate > 2%
  *
  * Two output files:
  *   1. <out>-campaigns.csv — campaign-level aggregates (authoritative for 1% rule)
@@ -29,7 +29,7 @@ if (!API_KEY) {
 
 const LOW_REPLY_THRESHOLD = 1.0; // percent
 const LOW_REPLY_MIN_SENT = 200;
-const HIGH_BOUNCE_THRESHOLD = 3.0;
+const HIGH_BOUNCE_THRESHOLD = 2.0;
 const HIGH_BOUNCE_MIN_SENT = 50;
 
 function parseArgs() {

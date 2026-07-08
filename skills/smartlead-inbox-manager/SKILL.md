@@ -1,11 +1,11 @@
 ---
 name: smartlead-inbox-manager
-description: Programmatic inbox management for Smartlead. Enable/disable warmup with correct ramp settings, set signatures in bulk, tag inboxes (active vs insurance), and pull inbox health dashboards. Use after creating a new batch of inboxes via /zapmail-domain-setup-public, or when managing an existing Smartlead account at scale. Triggers on "turn on warmup", "set signatures", "tag inboxes", "inbox health", "set up new inboxes".
+description: Programmatic inbox management for Smartlead. Enable/disable warmup with correct ramp settings, set signatures in bulk, tag inboxes (active vs insurance), and pull inbox health dashboards. Use after provisioning a new batch of inboxes with your domain + inbox provider, or when managing an existing Smartlead account at scale. Triggers on "turn on warmup", "set signatures", "tag inboxes", "inbox health", "set up new inboxes".
 ---
 
 # Smartlead Inbox Manager
 
-Zapmail hands you hundreds of new inboxes. Smartlead needs them configured: warmup enabled with the right ramp, signatures set so emails don't look bare, tags applied so you know which are active vs insurance, and health monitored so dead inboxes get recycled.
+Your inbox provider hands you hundreds of new inboxes. Smartlead needs them configured: warmup enabled with the right ramp, signatures set so emails don't look bare, tags applied so you know which are active vs insurance, and health monitored so dead inboxes get recycled.
 
 This skill does all of that via the Smartlead API.
 
@@ -99,7 +99,7 @@ Acme
 - `{company}` — `SENDER_COMPANY_NAME` env var
 - `{address}` — `SENDER_PHYSICAL_ADDRESS` env var (recommended — a real mailing address in the footer keeps you on the right side of CAN-SPAM and similar rules)
 
-**Required `.env` entries for the default template:**
+**Required `.env` entries for the default template** — all five must be set in the repo-root `.env` before running `set-signatures.ts`:
 ```
 SENDER_FIRST_NAME=Jane
 SENDER_LAST_NAME=Smith
@@ -164,7 +164,7 @@ Action items:
 
 ## Common workflows
 
-### Day 1 after Zapmail provisioning
+### Day 1 after inbox provisioning
 
 ```bash
 # 1. Enable warmup on all newly created inboxes
@@ -207,7 +207,7 @@ To identify inboxes failing this rule:
 
 ```bash
 # Run the audit to find offenders
-/email-deliverability-audit → scripts/audit-performance.ts --days=30 --out=/tmp/audit/performance.csv
+/email-deliverability-audit → skills/email-deliverability-audit/scripts/audit-performance.ts --days=30 --out=/tmp/audit/performance.csv
 
 # Then tag the failing inboxes as retired
 cat /tmp/audit/performance.csv | awk -F',' '$11 == "\"true\"" { print $1 }' > /tmp/retire-ids.txt
@@ -228,13 +228,12 @@ npx tsx scripts/set-warmup.ts --mode=disable --tag=retired
 
 **If you just provisioned new inboxes:** enable warmup (`set-warmup.ts --mode=enable`), apply signatures (`set-signatures.ts`), tag as `insurance`, then **wait 2 weeks for warmup**. After 2 weeks, promote `insurance` → `active`.
 
-**If inboxes are already warm:** proceed to list-building (`/prospeo-full-export`, `/disco-like`, etc.) using `active`-tagged inboxes.
+**If inboxes are already warm:** proceed to list-building (`/ai-ark-list-builder`) using `active`-tagged inboxes.
 
 **Or wait:** if health dashboard shows bad-reputation inboxes, retire them first (tag `retired`, disable warmup) before launching a new campaign.
 
 ## Related skills
 
-- `/zapmail-domain-setup-public` — creates the inboxes this skill configures
 - `/email-deliverability-audit` — when health dashboard shows problems
 - `/smartlead-api` — underlying API reference
 

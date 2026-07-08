@@ -17,10 +17,10 @@ v=spf1 include:<provider> ~all
 
 | Provider | SPF value |
 |---|---|
-| Zapmail | `v=spf1 include:_spf.zapmail.com ~all` |
 | Google Workspace | `v=spf1 include:_spf.google.com ~all` |
 | Microsoft 365 | `v=spf1 include:spf.protection.outlook.com ~all` |
 | SendGrid | `v=spf1 include:sendgrid.net ~all` |
+| Managed SMTP provider | `v=spf1 include:<provider's SPF domain> ~all` — check your provider's setup docs |
 
 ### Strictness modifiers
 
@@ -39,17 +39,18 @@ dig TXT example.com +short | grep spf1
 Cryptographic signature that proves the email wasn't modified in transit.
 
 **Record type:** TXT
-**Host:** `<selector>._domainkey` (e.g. `default._domainkey` for Zapmail, `google._domainkey` for Workspace)
+**Host:** `<selector>._domainkey` (e.g. `google._domainkey` for Workspace; many managed SMTP providers use `default._domainkey`)
 **Value:** Long public key provided by your sending provider. Looks like:
 ```
 v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC...
 ```
 
-### Zapmail default selector
-Zapmail publishes DKIM at the `default` selector. Check with:
+### Common managed-provider selector
+Many managed SMTP providers publish DKIM at the `default` selector. Check with:
 ```bash
 dig TXT default._domainkey.example.com +short
 ```
+If that returns nothing, look up your provider's selector in their setup docs.
 
 ### Workspace selector
 `google._domainkey.example.com`
@@ -98,7 +99,7 @@ dig TXT _dmarc.example.com +short
 
 ## Checklist for a new domain
 
-1. **Day 0 — registration:** point nameservers to your sending provider (e.g., Zapmail)
+1. **Day 0 — registration:** point nameservers to your inbox provider (or keep registrar DNS and publish records manually)
 2. **Day 0-1 — DNS propagation:** wait 20 min - 48h for records to appear
 3. **Day 1 — verify all three:**
    ```bash
@@ -120,11 +121,11 @@ dig TXT _dmarc.example.com +short
 | Emails landing in spam despite all 3 passing | Domain reputation issue — content/behavior, not auth |
 | Brand-new domain, all auth fails | DNS propagation still in progress, wait 48h |
 
-## How Zapmail handles this
+## How managed inbox providers handle this
 
-Zapmail's onboarding flow typically publishes SPF, DKIM, and DMARC (`p=none`) automatically when you connect a domain to them. If any are missing:
-- Re-run Zapmail's "verify domain" wizard
-- Check the nameservers actually point to Zapmail
+Most managed inbox providers publish SPF, DKIM, and DMARC (`p=none`) automatically when you connect a domain to them. If any are missing:
+- Re-run the provider's "verify domain" wizard
+- Check the nameservers actually point to the provider
 - Wait longer for DNS propagation
 
-If you need more control, switch to "custom DNS" mode in Zapmail and publish records manually at your registrar.
+If you need more control, publish the records manually at your registrar and keep DNS there instead of delegating nameservers.

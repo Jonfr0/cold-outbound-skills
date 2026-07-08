@@ -170,7 +170,7 @@ Pick based on:
 
 Save the full brainstorm + top picks to:
 ```
-profiles/niches/<slug>/lead-magnets.md                         # for a built niche list
+~/Desktop/project/profiles/niches/<slug>/lead-magnets.md   # for niche work (engine workspace)
 ~/cold-email-ai-skills/profiles/<client-slug>/lead-magnets.md   # for client work
 ```
 
@@ -193,4 +193,4 @@ offer:
 
 ## What to do next
 
-With a lead magnet chosen, the user's next skill is `/cold-email-starter-kit` references `03-campaign-copywriting.md` to write the email that delivers the magnet.
+With a lead magnet chosen, the user's next skill is `/campaign-strategy` to pick the campaign angle, then `/cold-email-generator` to write the email that delivers the magnet.

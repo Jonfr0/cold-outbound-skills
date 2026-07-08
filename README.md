@@ -2,28 +2,131 @@
 
 A practical Agent Skills library for running B2B cold outbound with AI assistance.
 
-These skills are operational playbooks for agents in Cursor or Claude. They help an operator move from market viability, to list building, to ICP gating, to copy, compliance, Smartlead launch, and post-launch measurement.
+These skills are operational playbooks for agents in Claude Code or Cursor. They cover the full pipeline: market viability → list building → ICP gating → copy → compliance → Smartlead launch → measurement. Built around a Spain-focused cold outbound agency workflow; most skills are reusable by any B2B operator who wants a structured, quality-gated process.
 
-The repo is built around a Spain-focused cold outbound agency workflow, but most skills are reusable by any B2B outbound operator who wants a structured, quality-gated process instead of ad hoc prompting.
+They are not a magic send button. A human reviews strategy, copy, compliance, and Smartlead campaign drafts before anything goes live. Campaigns are always created as DRAFT.
 
-## What these skills are for
+## Stack
 
-Use these skills when you want an AI agent to follow a repeatable outbound process:
+| Layer | Tool |
+|---|---|
+| List source | AI ARK (via MCP) |
+| Scraping / fetching | Apify, WebFetch, engine fetch scripts |
+| ICP gate scoring | OpenAI Batch (`gpt-5-nano`) |
+| Email verification | MillionVerifier (primary) |
+| Email-finder fallbacks | Findymail / FullEnrich / LeadMagic / Dropcontact — optional engine steps, skipped when the API key is absent |
+| Copy & classification | Anthropic Claude |
+| Sending | Smartlead (only) |
+| State / runtime | Supabase, Hermes (VPS agent runtime) |
 
-- Decide whether a niche or client is worth cold outbound before spending money on data.
-- Build and QA lead lists with clear qualification gates.
-- Write concise permission-based cold email copy.
-- Add personalization, spintax, and Smartlead conditional logic without breaking templates.
-- Check deliverability, GDPR/LSSI-CE hygiene, and campaign readiness before sending.
-- Prepare reply handling before launch, upload campaigns to Smartlead as drafts, then measure replies and iterate.
+Domain/inbox provider is deliberately unspecified — skills use provider-neutral wording (check your provider's DKIM selector, SPF include, etc.).
 
-They are not a magic send button. They assume a human operator reviews strategy, copy, compliance, and Smartlead campaign drafts before anything goes live.
+## Two roots (read this first)
+
+Skills reference exactly two filesystem roots:
+
+1. **Client root** — `~/cold-email-ai-skills/profiles/<client-slug>/` — all client-level artifacts (`client-profile.yaml`, `campaign-plan.md`, `reply-bot/`, `scores/`, `experiments/`, `compliance/`, `retrospectives/`). Created on first use. One slug per client, never two.
+2. **Engine root** — `~/Desktop/project/` — the pipeline workspace holding the stage scripts (`stage1_merge.py` … `stage4_waterfall.py`, `enrich_personalization.py`), `input/`, `output/niches/<slug>/`, `prompts/`, and niche-level outputs under `profiles/niches/<slug>/`. Skills that invoke scripts declare this root in an "Engine root" note and run commands from that directory.
+
+If a path in a skill starts with `output/`, `prompts/`, `input/`, or `profiles/niches/`, it is relative to the engine root.
+
+## API keys
+
+Set in the engine root `.env` (Python stages) or exported in the shell (TypeScript scripts):
+
+| Env var | Service | Used by |
+|---|---|---|
+| `SMARTLEAD_API_KEY` | Smartlead | all smartlead-* skills, deliverability skills, positive-reply-scoring |
+| `OPENAI_API_KEY` | OpenAI Batch | icp-prompt-builder, stage2 gate |
+| `ANTHROPIC_API_KEY` | Claude | cold-email-personalization (batch mode) |
+| `MILLIONVERIFIER_API_KEY` | MillionVerifier | outbound-list-waterfall stage 4 |
+| `FINDYMAIL_API_KEY`, `FULLENRICH_API_KEY`, `LEADMAGIC_API_KEY`, `DROPCONTACT_API_KEY` | optional finder fallbacks | stage4_waterfall.py (steps auto-skip if unset) |
+| `SENDER_FIRST_NAME/LAST_NAME/TITLE/COMPANY_NAME/PHYSICAL_ADDRESS` | signatures | smartlead-inbox-manager set-signatures.ts |
+
+AI ARK is accessed through its MCP server, not an env var.
+
+## Pipeline (14 stages)
+
+```mermaid
+flowchart LR
+  viability[1 outbound-viability-check]
+  intake[2 icp-onboarding]
+  listBuild[3 ai-ark-list-builder]
+  waterfall[4 outbound-list-waterfall]
+  gate[5 icp-prompt-builder]
+  qa[6 list-quality-scorecard]
+  strategy[7 campaign-strategy]
+  copy[8 cold-email-generator]
+  personalize[9 cold-email-personalization]
+  spam[10 spam-word-checker]
+  compliance[11 gdpr-compliance-check]
+  replyBot[12 reply-bot-onboarding]
+  send[13 smartlead-campaign-upload-public]
+  measure[14 positive-reply-scoring]
+
+  viability --> intake --> listBuild --> waterfall --> gate --> qa --> strategy --> copy --> personalize --> spam --> compliance --> replyBot --> send --> measure
+```
+
+Each stage is owned by exactly one skill. Helpers attach to a stage; ops skills run on a cadence.
+
+## Which skill do I use when?
+
+- **New client or niche, starting from zero** → `/cold-email-kickoff` (runs stages 1, 2, 7 + lead magnets, writes `campaign-plan.md`)
+- **"Is this niche/client worth it?"** → `/outbound-viability-check`
+- **"Build me a list"** → `/ai-ark-list-builder`, then `/outbound-list-waterfall` for the full pipeline
+- **"Is this list good enough to send?"** → `/list-quality-scorecard`
+- **"Write the emails"** → `/cold-email-generator` (spam + compliance checks run after, automatically per their triggers)
+- **"Upload the campaign"** → `/smartlead-campaign-upload-public` (always DRAFT)
+- **"Is the campaign working?"** → `/positive-reply-scoring`
+- **"Something broke / spam / bounces"** → `/deliverability-incident-response`; scheduled health checks → `/email-deliverability-audit`
+- **"What should I do this week?"** → `/cold-email-weekly-rhythm`
+
+## Skill catalog
+
+| Stage | Skill | Purpose |
+|---|---|---|
+| 0 | `/cold-email-kickoff` | Entry-point orchestrator: viability → intake → lead magnets → strategy → consolidated campaign-plan.md. |
+| 1 | `/outbound-viability-check` | Go/no-go verdict on a market, client, or niche before any list work. |
+| 2 | `/icp-onboarding` | Client, ICP, offer, and filter intake → `client-profile.yaml`. |
+| 3 | `/ai-ark-list-builder` | AI ARK search/filter recipes for the company and people list. |
+| 4 | `/outbound-list-waterfall` | Pipeline orchestrator: list build → website/MX filter → ICP gate → person qualification → email waterfall → QA (engine root scripts). |
+| 5 | `/icp-prompt-builder` | Tune the Stage 2 ICP gate prompt against website evidence; OpenAI Batch scoring. |
+| 6 | `/list-quality-scorecard` | Letter-grade a lead list pre-enrichment and pre-send. |
+| 7 | `/campaign-strategy` | Interview-first campaign angle selection, executable-data rule enforced. |
+| 7h | `/lead-magnet-brainstorm` | Helper: permission-based hooks and lead magnets when the offer lacks a CTA. |
+| 8 | `/cold-email-generator` | Concise, permission-based sequences from proven frameworks. |
+| 9 | `/cold-email-personalization` | Per-lead fields (observations, situation lines) via Claude batch or sub-agents. |
+| 10 | `/spam-word-checker` | Always-on banned-word and deliverability guardrails for all copy. |
+| 10h | `/smartlead-spintax` | Helper: deliverability spintax after copy is approved. |
+| 10h | `/smartlead-liquid-syntax` | Helper: conditional logic and fallbacks for missing fields. |
+| 11 | `/gdpr-compliance-check` | Spain/EU screen: GDPR legitimate interest, LSSI-CE, AI Act disclosure, LIA on file. |
+| 12 | `/reply-bot-onboarding` | Client reply profile, booking link, voice, escalation rules before launch. |
+| 13 | `/smartlead-campaign-upload-public` | Copy + verified CSV → Smartlead DRAFT campaign (auto-pause, reply AI, bounce protection preconfigured). |
+| 14 | `/positive-reply-scoring` | Classify replies, compute positive reply rate (the north-star metric). |
+| Ops | `/smartlead-api` | Endpoint reference (not user-invocable). |
+| Ops | `/smartlead-inbox-manager` | Warmup, signatures, active/insurance tags, inbox health. |
+| Ops | `/email-deliverability-audit` | Auth + inbox health + performance audit; weekly/monthly. |
+| Ops | `/deliverability-incident-response` | Triage decision trees when deliverability breaks. |
+| Ops | `/deliverability-test-public` | Reply/bounce comparison by inbox type. |
+| Ops | `/experiment-design` | Single-variable tests once baseline data exists. |
+| Ops | `/cold-email-weekly-rhythm` | The Monday/Wednesday/Friday operating cadence. |
+| Writing | `/deslop` | Remove AI writing patterns from long-form prose (not for the 50-word emails themselves). |
+
+## Shared thresholds (single source of truth)
+
+- **Reply rate:** ≥1% after 200 sends (the 1% rule).
+- **Bounce rate:** <2% healthy · 2–5% investigate · >5% stop/pause (Smartlead auto-pause fires at 5%).
+- **Spam placement:** ≥90% green · 80–90% acceptable, monitor · 70–80% investigate · <70% red, stop.
+- **Warmup:** 2 weeks minimum before a new inbox sends cold volume.
+
+If a skill states a different number, the skill is wrong — fix it against this table.
 
 ## Repository layout
 
 ```text
 cold-outbound-skills/
 |-- README.md
+|-- scripts/verify-repo.sh     # consistency lint (run after editing skills)
 `-- skills/
     `-- <skill-name>/
         |-- SKILL.md
@@ -32,156 +135,19 @@ cold-outbound-skills/
         `-- assets/            # optional
 ```
 
-Each folder under `skills/` is a standalone skill. The required file is `SKILL.md`; some skills include helper scripts or reference files.
-
-## Profile routes
-
-Use `client-slug` for every client-level output. A `client-slug` is the stable folder-safe identifier for one client account, for example `acme-revops`.
-
-Canonical client root:
-
-```text
-~/cold-email-ai-skills/profiles/<client-slug>/
-```
-
-Client-level skills should write under that root:
-
-```text
-~/cold-email-ai-skills/profiles/<client-slug>/client-profile.yaml
-~/cold-email-ai-skills/profiles/<client-slug>/reply-bot/
-~/cold-email-ai-skills/profiles/<client-slug>/scores/
-~/cold-email-ai-skills/profiles/<client-slug>/experiments/
-~/cold-email-ai-skills/profiles/<client-slug>/compliance/
-```
-
-Use `client-slug` only for client work. Do not create a second slug for the same account.
-
 ## Installation
 
-Copy the skill folders you want into your local skills directory.
-
-For Claude-style skills:
-
 ```bash
-cp -R skills/<skill-name> ~/.claude/skills/
+cp -R skills/<skill-name> ~/.claude/skills/    # Claude Code
+cp -R skills/<skill-name> ~/.cursor/skills/    # Cursor
 ```
 
-For Cursor Agent Skills:
-
-```bash
-cp -R skills/<skill-name> ~/.cursor/skills/
-```
-
-Then invoke a skill by name in chat, for example:
-
-```text
-/outbound-viability-check
-/cold-email-generator
-/smartlead-campaign-upload-public
-```
-
-## Pipeline
-
-```mermaid
-flowchart LR
-  viability[outbound-viability-check]
-  intake[icp-onboarding]
-  listBuild[ai-ark-list-builder]
-  waterfall[outbound-list-waterfall]
-  gate[icp-prompt-builder]
-  qa[list-quality-scorecard]
-  strategy[campaign-strategy]
-  copy[cold-email-generator]
-  personalize[cold-email-personalization]
-  spam[spam-word-checker]
-  compliance[gdpr-compliance-check]
-  replyBot[reply-bot-onboarding]
-  send[smartlead-campaign-upload-public]
-  measure[positive-reply-scoring]
-
-  viability --> intake --> listBuild --> waterfall --> gate --> qa --> strategy --> copy --> personalize --> spam --> compliance --> replyBot --> send --> measure
-```
-
-## Skill catalog
-
-| Step | Skill | Purpose |
-|---|---|---|
-| 0 | `/outbound-viability-check` | Decide whether a market, client, or niche is viable for cold outbound before list work begins. |
-| 1 | `/icp-onboarding` | Collect the client, ICP, offer, and filter details needed before sourcing leads. |
-| 2 | `/ai-ark-list-builder` | Build AI ARK search and filter recipes for exporting the right company and people list. |
-| 3 | `/outbound-list-waterfall` | Operate the full list pipeline from viability through website checks, ICP gating, enrichment, and QA. |
-| 4 | `/icp-prompt-builder` | Tune Stage 2 ICP prompts against website evidence and OpenAI Batch scoring. |
-| 5 | `/list-quality-scorecard` | Grade lead lists before enrichment and before sending. |
-| 6 | `/campaign-strategy` | Choose a practical outbound angle and campaign offer from the qualified list. |
-| 7 | `/lead-magnet-brainstorm` | Create useful permission-based hooks and reply-worthy lead magnets. |
-| 8 | `/cold-email-generator` | Write concise B2B cold email sequences from the campaign strategy and lead list. |
-| 9 | `/cold-email-personalization` | Generate per-lead personalization fields such as website observations and situation lines. |
-| 10 | `/spam-word-checker` | Review copy for spam triggers, risky claims, and deliverability problems. |
-| 11 | `/gdpr-compliance-check` | Screen Spain/EU campaigns for GDPR legitimate interest and LSSI-CE hygiene. |
-| 12 | `/smartlead-spintax` | Add Smartlead spintax variation while preserving meaning and grammar. |
-| 13 | `/smartlead-liquid-syntax` | Add Smartlead conditional logic and fallbacks with Liquid-style if/else blocks. |
-| 14 | `/reply-bot-onboarding` | Capture the client-specific reply profile, booking link, voice, and escalation rules before launch. |
-| 15 | `/smartlead-campaign-upload-public` | Create a Smartlead DRAFT campaign from approved copy and a verified lead CSV. |
-| 16 | `/smartlead-api` | Reference Smartlead API endpoints, payloads, and rate-limit patterns. |
-| 17 | `/smartlead-inbox-manager` | Manage Smartlead inbox warmup, tags, signatures, and health checks. |
-| 18 | `/positive-reply-scoring` | Classify replies and calculate positive reply rate after campaigns go live. |
-| 19 | `/experiment-design` | Design single-variable cold email tests once baseline campaign data exists. |
-| 20 | `/cold-email-weekly-rhythm` | Run the ongoing weekly operating cadence for cold email programs. |
-| Ops | `/email-deliverability-audit` | Audit authentication, inbox health, and performance risks. |
-| Ops | `/deliverability-incident-response` | Triage spam placement, bounce spikes, blacklists, and warmup failures. |
-| Ops | `/deliverability-test-public` | Compare deliverability by inbox type using Smartlead campaign data. |
-| Writing | `/humanizer` | Make generated prose sound more natural and human-written. |
-| Writing | `/deslop` | Remove predictable AI writing patterns from marketing copy and docs. |
-
-## Stack assumptions
-
-The core workflow assumes:
-
-- List building starts in AI ARK.
-- Qualified list files move through local CSV and Python-script stages.
-- Website evidence is used for ICP gating.
-- Smartlead is the sending platform.
-- OpenAI Batch may be used for large-scale ICP scoring.
-- Reply handling is configured before launch so positive replies are not improvised after the campaign is live.
-- Humans review campaign drafts before launch.
-
-Some skills are Smartlead-specific. Others, such as viability checks, copy generation, list QA, lead magnets, and experiment design, can be adapted to other sending tools.
-
-## Included skills
-
-This repo currently includes the selected cold outbound skills from the local operator library:
-
-- `/outbound-viability-check`
-- `/outbound-list-waterfall`
-- `/icp-onboarding`
-- `/ai-ark-list-builder`
-- `/icp-prompt-builder`
-- `/list-quality-scorecard`
-- `/campaign-strategy`
-- `/lead-magnet-brainstorm`
-- `/cold-email-generator`
-- `/cold-email-personalization`
-- `/spam-word-checker`
-- `/gdpr-compliance-check`
-- `/smartlead-spintax`
-- `/smartlead-liquid-syntax`
-- `/reply-bot-onboarding`
-- `/smartlead-campaign-upload-public`
-- `/smartlead-api`
-- `/smartlead-inbox-manager`
-- `/positive-reply-scoring`
-- `/experiment-design`
-- `/cold-email-weekly-rhythm`
-- `/email-deliverability-audit`
-- `/deliverability-incident-response`
-- `/deliverability-test-public`
-- `/humanizer`
-- `/deslop`
+Then invoke by name in chat: `/outbound-viability-check`, `/cold-email-generator`, …
 
 ## Compliance and safety
 
-These skills are operational guidance, not legal advice. The GDPR/LSSI-CE skill is a structured pre-send screen and documentation aid; it does not guarantee legal compliance. Always review campaigns, data sources, unsubscribe mechanics, and local requirements before sending.
+These skills are operational guidance, not legal advice. The GDPR/LSSI-CE skill is a structured pre-send screen and documentation aid; it does not guarantee legal compliance. Campaigns upload as DRAFT and a human presses Start. Always review data sources, unsubscribe mechanics, and local requirements before sending.
 
 ## Contributing
 
-A good skill should be narrow, explicit, and usable by an agent without relying on hidden context. Prefer one workflow per skill, clear trigger conditions, concrete inputs/outputs, and examples that match real operator usage.
+A good skill is narrow, explicit, and usable by an agent without hidden context: one workflow per skill, explicit trigger phrases in the frontmatter description, concrete inputs/outputs, paths anchored to one of the two roots, and tool references that match the stack table above. Run `scripts/verify-repo.sh` before committing.

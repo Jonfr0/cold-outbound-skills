@@ -157,6 +157,14 @@ GET /campaigns/{id}/analytics
 GET /campaigns/{id}/analytics-by-date
     ?api_key={key}&start_date=YYYY-MM-DD&end_date=YYYY-MM-DD
     — Campaign analytics for specific date range (sent_count, reply_count)
+
+GET /campaigns/{id}/sequence-analytics-by-email-account
+    ?api_key={key}
+    — Per-inbox sequence stats (sent, replies, bounces by email account; used by /deliverability-test-public)
+
+GET /campaigns/{id}/leads/{lead_id}/message-history
+    ?api_key={key}
+    — Full message thread for one lead, including reply bodies (used by /positive-reply-scoring)
 ```
 
 ### Email Accounts (Global)

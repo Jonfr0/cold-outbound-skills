@@ -30,7 +30,7 @@ Possible causes (the audit's "root-cause suggestions" try to pinpoint which):
 - Emails landing in spam (run the spam placement test)
 - Domain reputation damaged (check DMARC reports, reconsider domain age)
 - Copy is broken (manually review for vague CTAs, generic openers, or em dashes; re-run `/spam-word-checker`)
-- List is cold / wrong ICP (check bounce rate — if >3%, list is the problem)
+- List is cold / wrong ICP (check bounce rate — if >2%, list is the problem)
 - Inbox hasn't warmed enough (check warmup status)
 
 Below 200 sends: too early to judge. The rule needs sample size.
@@ -71,7 +71,7 @@ npx tsx scripts/check-domain-auth.ts --from-csv=/tmp/audit/inboxes.csv --out=/tm
 For each unique domain, runs:
 ```bash
 dig TXT <domain> +short          # SPF
-dig TXT default._domainkey.<domain> +short    # DKIM (Zapmail uses "default")
+dig TXT default._domainkey.<domain> +short    # DKIM (check your provider's selector: "google" for Google Workspace, many SMTP providers use "default")
 dig TXT _dmarc.<domain> +short   # DMARC
 ```
 
@@ -87,7 +87,7 @@ Walks all active campaigns, pulls per-inbox analytics for the last 30 days. Outp
 
 Flagged automatically:
 - **`flag_low_reply = TRUE`** if sent ≥200 and reply_rate_pct < 1.0 (the 1% rule)
-- **`flag_high_bounce = TRUE`** if sent ≥50 and bounce_rate_pct > 3.0
+- **`flag_high_bounce = TRUE`** if sent ≥50 and bounce_rate_pct > 2.0
 
 ### 4. (Optional) Run a Smart Delivery spam placement test
 
@@ -105,11 +105,9 @@ Output shows: what % lands in Inbox vs Spam vs Promotions, broken down by your s
 
 ### 5. Synthesize the report
 
-```bash
-npx tsx scripts/generate-report.ts --audit-dir=/tmp/audit --out=/tmp/audit/report.md
-```
+There is no report script — the agent writes the report. Read the outputs of steps 1-4 (`/tmp/audit/inboxes.csv`, `/tmp/audit/auth.csv`, `/tmp/audit/performance-*.csv`, `/tmp/audit/spam-test.json` if run), cross-reference them per domain and per inbox, and write `/tmp/audit/report.md` plus a consolidated per-inbox CSV yourself.
 
-Produces a markdown report like:
+The report should look like:
 
 ```
 # Deliverability Audit — 2026-04-17
@@ -157,7 +155,7 @@ Produces a markdown report like:
 ### 6. Act on the action items
 
 Feed the action items into the right skills:
-- Missing DKIM / SPF → `/zapmail-domain-setup-public` to reconnect domains through Zapmail
+- Missing DKIM / SPF → fix the DNS records at your registrar, or re-run your inbox provider's domain-verification flow
 - Blocked inboxes → `/smartlead-inbox-manager` to tag "retired" and rotate in insurance
 - Campaign schedule issues → Smartlead campaign schedule settings
 - Bad copy flagged → `/spam-word-checker` on the campaign copy
@@ -165,17 +163,15 @@ Feed the action items into the right skills:
 ## Interpreting the numbers
 
 ### Bounce rates
-- **<1%** — Excellent. Healthy list.
-- **1-2%** — Normal for cold. No action.
-- **2-3%** — Yellow. Check list quality, might be old emails.
-- **>3%** — Red. Verify the list (MillionVerifier), consider pausing.
-- **>5%** — Stop immediately. You're damaging domain reputation.
+- **<2%** — Healthy. No action.
+- **2-5%** — Investigate. Check list quality (re-verify with MillionVerifier) and the affected inboxes.
+- **>5%** — Stop/pause sending. You're damaging domain reputation. (Smartlead campaign auto-pause fires at 5%.)
 
 ### Spam placement
-- **>90% inbox** — Great. Ship more.
-- **80-90% inbox** — Acceptable.
-- **70-80% inbox** — Yellow. Look at spam-filter-details to see what's triggering.
-- **<70% inbox** — Red. Pause and fix auth + copy before sending more.
+- **≥90% inbox** — Green. Ship more.
+- **80-90% inbox** — Acceptable. Monitor.
+- **70-80% inbox** — Investigate. Look at spam-filter-details to see what's triggering.
+- **<70% inbox** — Red. Stop and fix auth + copy before sending more.
 
 ### DMARC policies
 - **None** — Acceptable for first 2 weeks of a domain's life. After that, tighten.
@@ -190,12 +186,12 @@ Feed the action items into the right skills:
 
 ## Common root causes
 
-- **SPF too lax** — `v=spf1 +all` whitelists everyone. Use `v=spf1 include:zapmail.com ~all` or similar.
-- **DKIM missing** — new domain, selector not published. Zapmail publishes at `default._domainkey` by default.
+- **SPF too lax** — `v=spf1 +all` whitelists everyone. Use `v=spf1 include:<your-provider> ~all` or similar.
+- **DKIM missing** — new domain, selector not published. Check your provider's DKIM selector (e.g. `google` for Google Workspace; many SMTP providers use `default`).
 - **DMARC alignment failure** — From-domain doesn't match SPF/DKIM domain. Usually a misconfigured reply-to or a 3rd-party sender.
 - **Too many inboxes per domain** — Gmail flags domains with >3-5 inboxes as suspicious. Keep it at 2/domain.
 - **Aggressive warmup ramp** — Jumping from 5 to 40/day in one week = flag. Ramp over 2-4 weeks.
-- **Shared sending IP with spam traffic** — Zapmail/most providers use shared pools. If someone else on your IP spammed, you suffer. Not much to do except wait for pool rotation.
+- **Shared sending IP with spam traffic** — most managed SMTP providers use shared IP pools. If someone else on your IP spammed, you suffer. Not much to do except wait for pool rotation.
 
 ## What to do next
 
@@ -208,7 +204,6 @@ Feed the action items into the right skills:
 ## Related skills
 
 - `/smartlead-inbox-manager` — execute the action items (rotate, retag, warmup settings)
-- `/zapmail-domain-setup-public` — fix DNS/auth issues at the domain provider
 - `/spam-word-checker` — check copy for spam-triggering phrases
 - `/deliverability-test-public` — lighter-weight SMTP vs Gmail vs Outlook reply/bounce comparison
 
@@ -218,10 +213,7 @@ Feed the action items into the right skills:
 - `scripts/check-domain-auth.ts` — dig-based SPF/DKIM/DMARC checks
 - `scripts/audit-performance.ts` — per-inbox sent / replies / bounces / rates from campaign analytics (applies the 1% rule)
 - `scripts/run-spam-test.ts` — create + poll + pull Smart Delivery test
-- `scripts/generate-report.ts` — synthesize all CSVs into markdown report
-- `scripts/_smart-delivery.ts` — shared Smart Delivery API wrapper
 
 ## References
 
-- `references/smart-delivery-api.md` — full endpoint reference for Smart Delivery
 - `references/dns-records.md` — SPF/DKIM/DMARC record templates + interpretation guide

@@ -186,7 +186,7 @@ One campaign. If the user wants to test two angles, that is two separate runs of
 ## Output location
 
 ```
-profiles/niches/<slug>/campaign-strategy.md                              # for a built niche list
+~/Desktop/project/profiles/niches/<slug>/campaign-strategy.md            # for a built niche list (engine workspace)
 ~/cold-email-ai-skills/profiles/<client-slug>/campaign-strategy.md       # for client work
 ```
 
@@ -210,6 +210,20 @@ Batch 3: user confirms `output/niches/marketing-agencies-spain/stage4_passed.csv
 **No list yet — new niche**
 
 Batch 3: user says building from scratch, has AI ARK. Skill uses Context7 to confirm AI ARK company + people search filters. Phase 2 summary: no CSV yet; AI ARK can filter by title, company size, industry, location. Phase 3: 15 campaign ideas scoped to what the list will contain post-export. Ends: "Run `/ai-ark-list-builder` to build the search recipe. Return here after `stage4_passed.csv` exists to finalize targeting."
+
+---
+
+## Appendix: creative stretch techniques (idea generation, Phase 3)
+
+Use these to push past the obvious campaign angles. Every idea must still pass the executable-data rule — if the signal isn't in a confirmed column, the website cache, or an AI ARK/Apify capability you verified, drop it.
+
+1. **Quantify the pain.** Turn a vague pain into a number the prospect recognizes. Website cache often contains enough to estimate ("your booking form has 11 fields — that's usually a 40%+ drop-off").
+2. **Invert the signal.** Absence is a signal too: no careers page → not hiring → lean team pitch; no blog since 2023 → content gap pitch; no English site → international-expansion pitch.
+3. **Combine two weak signals into one strong one.** Industry + company size alone are generic; industry + a website observation ("industrial automation firm whose site lists trade shows as their only lead channel") is a campaign.
+4. **Segment by what they sell, not what they are.** Two agencies in the same AI ARK industry may sell to e-commerce vs. B2B SaaS — the website cache tells you which; pitch their buyer, not them.
+5. **Use their own channel against the gap.** If the niche visibly relies on one acquisition channel (referrals, trade shows, Google Ads), pitch the channel they're missing.
+6. **Team-structure detection.** Titles in the people list reveal structure: no SDRs at a 50-person B2B company → outbound gap; multiple "Customer Success" titles → retention-heavy, pitch new-logo acquisition.
+7. **Borrow proof across the niche.** One strong result inside the niche anchors every campaign to that niche's own vocabulary ("we did X for another <niche> company in Spain").
 
 ---
 

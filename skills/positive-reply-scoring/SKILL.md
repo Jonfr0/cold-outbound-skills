@@ -76,7 +76,7 @@ Output schema per reply:
 
 ### 2. Classify replies in the Claude Code conversation
 
-Once the JSON is written, Claude (the one running this skill) reads the file and classifies each reply. For speed, fan out in batches of 20-30 via the Task tool (see `personalization-subagent-pattern` skill for fan-out mechanics).
+Once the JSON is written, Claude (the one running this skill) reads the file and classifies each reply. For speed, fan out in batches of 20-30 via the Task tool (see `/cold-email-personalization` for fan-out mechanics).
 
 Classification prompt (per batch):
 
@@ -188,7 +188,7 @@ At the end, surface:
 
 - `/experiment-design` — uses positive reply rate as the success metric
 - `/email-deliverability-audit` — if hostile + unsub are elevated, run this next
-- `/cold-email-starter-kit` → `10-reply-handling.md` for what to do with the positive replies once flagged
+- `/reply-bot-onboarding` — sets up the client's reply-handling profile so positive replies get answered fast
 
 ## Scripts
 

@@ -1,5 +1,5 @@
 # variants.yaml schema — structure only, no example content.
-# /campaign-copywriting fills this in with actual copy. Do not ship subject/body content in this schema file.
+# Filled from /cold-email-generator markdown output. Do not ship subject/body content in this schema file.
 
 name: "REQUIRED — campaign name shown in Smartlead UI"
 
@@ -20,7 +20,7 @@ sequences:
     delay_days: 0                   # days after previous step (step 1 = 0)
     variants:                       # 1 to 3 variants (A/B/C)
       - label: A                    # REQUIRED, one of A, B, C
-        subject: ""                 # subject line (populated by /campaign-copywriting)
+        subject: ""                 # subject line (populated from /cold-email-generator output)
         body: ""                    # full email body with {{merge_fields}}
       - label: B
         subject: ""

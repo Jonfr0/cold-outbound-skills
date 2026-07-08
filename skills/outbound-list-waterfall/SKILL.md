@@ -5,6 +5,8 @@ description: Orchestrator for the full outbound list-building pipeline — Phase
 
 # Outbound List Waterfall
 
+> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `~/Desktop/project/`. Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
+
 One pipeline, six gates, five Python scripts, and a few skills at the edges. This skill tells you which phase to run, in what order, with what command, what to check, when to stop, and what each gate costs — for one niche at a time through Stage 2, and optimally batched for Stages 3 and 4.
 
 **This skill does not re-implement the scripts.** It orchestrates them.
@@ -175,50 +177,37 @@ Run before spending money on email enrichment. The scorecard catches: high dupli
 
 ## Phase 5 — Email enrichment waterfall (Stage 4)
 
-### Step 5a — Waterfall setup questionnaire
+### Step 5a — Waterfall configuration check
 
-Before running Stage 4 for the first time (or when adding a new vendor), run the setup questionnaire:
+The waterfall order is fixed in `stage4_waterfall.py` — ascending cost, stop on first verified hit:
 
-**Fixed principles (always apply, never negotiable):**
-1. Verifier first — cheapest check before any finder (confirm current pricing via vendor docs before quoting)
-2. Permutation sweep second — zero finder cost, only verifier calls
-3. Finders in ascending order of cost × rate-limit friction — stop on first verified hit
-4. Accept only `ok` or `catch_all` from verifier
+1. **MillionVerifier** verifies the existing email — $0.001/call (Findymail `/api/verify` is the automatic fallback verifier if the MV key is missing or errors)
+2. **Permutation sweep** — up to ~15 name-pattern guesses per lead (Spanish compound names handled), each checked with the verifier; zero finder cost
+3. **Findymail** `search/name` (name + domain) — $0.040/hit
+4. **Findymail** `business-profile` (linkedin_url) — $0.040/hit
+5. **FullEnrich** bulk enrich (name+domain or linkedin_url, async poll) — $0.029/hit
+6. **LeadMagic** `b2b-profile-email` (linkedin_url) — $0.040/hit
 
-**Configurable per project (ask the user):**
+Every found email is immediately re-verified with MillionVerifier; only `ok` or `catch_all` verdicts are accepted. Steps whose API key is absent from the engine's `.env` are skipped automatically — **MillionVerifier is the only verifier in use**; the finder steps (3–6) only fire if their keys are present. A `retry-fullenrich` command re-runs FullEnrich on `no_valid_email` leads.
 
-> "Which email verifier API key is in your `.env`?"
-> (e.g., MillionVerifier, NeverBounce, BounceBan)
-
-> "Which email finders do you have credits for?"
-> (e.g., Findymail, FullEnrich, LeadMagic, Prospeo, Wiza)
-
-For each vendor the user names:
-- Use Context7 MCP (`mcp__plugin_context7_context7__resolve-library-id` then `mcp__plugin_context7_context7__query-docs`) to read the official API docs
-- Extract: cost per hit, rate limit (req/min), required input fields (name+domain vs linkedin_url vs email)
-- Order the waterfall: cost per hit ascending → rate limit descending → simplest input requirements first
-
-**Never assume vendor costs from memory.** Always verify with Context7 or web search against the vendor's official pricing page before quoting a number.
+Before the first run, check which keys are set (the script's `dry-run` and `status` commands both report missing keys). Costs come from the `COSTS` table in the script — don't quote prices from memory.
 
 ### Step 5b — Cost estimation (required before run)
 
-Before running Stage 4, calculate and show a projected cost estimate. Prices must come from the vendor documentation looked up in the setup questionnaire — never from memory.
+Before running Stage 4, calculate and show a projected cost estimate. Prices come from the `COSTS` table in `stage4_waterfall.py` — never from memory.
 
 ```
 Stage 4 cost estimate — <niche name>
 Leads to enrich:     <n from stage3_passed.csv>
 
-Step A — <Verifier> verify existing emails:
-  ~<n> checks × $<price/check from docs> = ~$<cost>
+Step A — MillionVerifier verify existing emails:
+  ~<n> checks × $0.001 = ~$<cost>
 
-Step B — Permutation sweep (<Verifier> verify only):
-  ~<n × avg_permutations> checks × $<price/check> = ~$<cost>
+Step B — Permutation sweep (MillionVerifier checks only):
+  ~<n × avg_permutations> checks × $0.001 = ~$<cost>
 
-Step C — <Finder 1> name search:
-  ~<estimated hits> × $<cost/hit from docs> = ~$<cost>
-
-Step D — <Finder 2>:
-  ~<estimated hits> × $<cost/hit from docs> = ~$<cost>
+Steps C–F — finders (only if keys present):
+  ~<estimated hits> × $<cost/hit from script COSTS table> = ~$<cost>
 
 Estimated total:  ~$<total>
 Dry-run projected acceptance rate: ~<X>% (from stage4_waterfall.py dry-run output)
@@ -266,10 +255,9 @@ Check `stage4_results.csv` for vendor distribution and acceptance rate:
 Stage 4 results — <niche name>
 Total leads:              <n>
 Accepted (valid email):   <n> (<rate>%)
-  MV verify (original):   <n> (<rate>%)
-  Permutation sweep:      <n> (<rate>%)
-  <Finder 1>:             <n> (<rate>%)
-  <Finder 2>:             <n> (<rate>%)
+  original (MV verify):   <n> (<rate>%)
+  permutation:            <n> (<rate>%)
+  <other vendor_used>:    <n> (<rate>%)
 No valid email:           <n>
 ```
 

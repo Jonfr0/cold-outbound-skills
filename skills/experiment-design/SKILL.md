@@ -108,7 +108,7 @@ Decide now — not after seeing the data. This prevents "oh we learned something
 
 Same day, same sending infrastructure split, same sequence. If your control arm sends Monday and your variant arm sends Thursday, day-of-week effects will confound the test.
 
-Best practice in Smartlead/Instantly: create two campaigns, assign each half of your inboxes, launch at the exact same time, same schedule.
+Best practice in Smartlead: create two campaigns, assign each half of your inboxes, launch at the exact same time, same schedule.
 
 ### Step 6: Measure at day 21
 
@@ -219,24 +219,34 @@ results: <empty until day 21>
   decision: null
 ```
 
+## Sample-size quick reference
+
+Leads needed **per arm** to detect a lift from a ~1% baseline reply rate (80% power, α=0.05, two-sided):
+
+| Detectable lift | Leads per arm |
+|---|---|
+| 1% → 1.5% | ~7,750 |
+| 1% → 2% | ~2,300 |
+| 1% → 3% | ~800 |
+
+Rule of thumb: below ~2,000 leads per arm you can only detect a doubling or better. Smaller lifts will read as noise — don't run the test.
+
 ## References
 
-- `references/sample-size-calculator.md` — longer math for power calculations
-- `references/example-experiments/` — 3 worked examples (list, copy, combined)
 - `/positive-reply-scoring` skill — how to actually measure the outcome
 
 ---
 
 ## What to do next
 
-**Launch the planned experiment** via `/smartlead-campaign-upload-public` (manual) or `/auto-research-public` (automated). Use the `variants.yaml` from `/campaign-copywriting`.
+**Launch the planned experiment** via `/smartlead-campaign-upload-public`, using the approved copy from `/cold-email-generator`.
 
 **Then wait 21 days** before evaluating — reply rate needs that long to stabilize. After 21 days, `/positive-reply-scoring` on each arm.
 
-**Or wait:** if you don't have 2,000+ leads per experiment arm, you can't detect normal-sized effects. Build a bigger list (`/prospeo-full-export`, `/disco-like`) first.
+**Or wait:** if you don't have 2,000+ leads per experiment arm, you can't detect normal-sized effects. Build a bigger list (`/ai-ark-list-builder` → `/outbound-list-waterfall`) first.
 
 ## Related skills
 
-- `/campaign-copywriting` — produces the copy variants this experiment tests
+- `/cold-email-generator` — produces the copy variants this experiment tests
 - `/smartlead-campaign-upload-public` — launches each arm
 - `/positive-reply-scoring` — measures the outcome after 21 days

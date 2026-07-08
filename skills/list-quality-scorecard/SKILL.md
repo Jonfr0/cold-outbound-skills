@@ -5,6 +5,8 @@ description: Pre-send quality scorecard for any lead list. Grades duplicate rate
 
 # List Quality Scorecard
 
+> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `~/Desktop/project/`. Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
+
 A CSV of 800 leads is not the same as a good list of 800 leads. This skill grades your list across quality dimensions BEFORE you send, catching preventable waste.
 
 ## Why this exists
@@ -110,7 +112,7 @@ python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage4_
 - **What:** Distribution of `vendor_used` — informational, not scored. Flags anomalies.
 - **Checks:**
   - Email completeness: 100% rows have `email` populated (stage4 invariant — flag if violated)
-  - Vendor mix shown as a table (original/MV, permutation, findymail, fullenrich, leadmagic)
+  - Vendor mix shown as a table — the `vendor_used` values written by `stage4_waterfall.py`: `original`, `permutation`, `findymail_name`, `findymail_bp`, `fullenrich`, `leadmagic`. The finder steps are optional engine fallbacks that fire only when their API keys are present; most leads resolve via MillionVerifier + permutation.
   - High permutation % is fine (zero-cost)
   - Flag if >30% from a single paid vendor (cost concentration)
 - **Score:** 100 if email completeness = 100%, else 0 (this should never fail in stage4_passed.csv)
@@ -170,12 +172,12 @@ Dimensions:
 7. Waterfall QA             100/100  (100% email completeness)
 8. Name quality              98/100  (2 rows with generic names)
 
-Vendor mix (informational):
-  original/mv       59.5%  (457 leads)
+Vendor mix (informational — engine `vendor_used` labels):
+  original          59.5%  (457 leads)
   permutation       31.4%  (241 leads)
-  findymail          4.8%  (37 leads)
+  findymail_name     4.8%  (37 leads)
   fullenrich         2.8%  (22 leads)
-  findymail_biz      1.6%  (11 leads)
+  findymail_bp       1.6%  (11 leads)
 
 Top 3 issues to fix:
 1. 9 bad titles (coordinators, assistants) — filter before upload

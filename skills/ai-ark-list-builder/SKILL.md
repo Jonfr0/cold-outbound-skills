@@ -206,8 +206,8 @@ do not use industry jargon on LinkedIn (cleaning, PRL, field services). This cut
   2. Eyeball the list before exporting
   3. Apply 2/company cap in export modal
   4. Export with email from UI
-  5. Verify emails (BounceBan / NeverBounce / MillionVerifier)
-  6. Import to Smartlead / Instantly / Lemlist
+  5. Verify emails (MillionVerifier)
+  6. Import to Smartlead
 
 ---
 

@@ -6,8 +6,8 @@ description: >
   copy. Trigger on phrases like "check this for spam", "spam word check", "deliverability review",
   "QA this copy", "flag banned words", "check subject line", "is this safe to send", "scan for
   spam triggers", or any time cold email copy is being generated or reviewed. Also trigger
-  automatically as a background rule whenever the campaign-copywriting or cold-email-copywriting
-  skill is active -- these guardrails apply to EVERY piece of outbound copy generated, even if
+  automatically as a background rule whenever the cold-email-generator skill
+  is active -- these guardrails apply to EVERY piece of outbound copy generated, even if
   the user does not explicitly ask for a check.
 ---
 
@@ -37,6 +37,8 @@ Do not use any of the following standalone or as part of a compound word/phrase:
 - `invoice-line` → still `invoice` → banned
 - `extra-room` → still `extra` → banned
 - `purchase-cycle` → still `purchase` → banned
+
+**Functional-use carve-out (keeps this list compatible with `/cold-email-generator`):** the single-word list applies strictly to subject lines, and to promotional or hype use in the body. Plain, specific, observational use — naming the prospect's actual function or deliverable (`your sales team`, `marketing agency`, `booked sales calls`) — is acceptable in the body when the sentence is concrete and non-promotional. If a safe synonym keeps the same precision, prefer it. Approved copy from `/cold-email-generator`'s verified templates does not need these functional uses rewritten.
 
 ---
 
@@ -69,7 +71,7 @@ Do not use any of the following standalone or as part of a compound word/phrase:
 - No em dashes
 - No ALL CAPS
 - No multiple exclamation marks
-- No greeting prefix before first name (no Hi, Hello, Hey)
+- Greeting: `Hey {{first_name}},` (the `/cold-email-generator` house standard) is allowed. No formal or generic greetings (`Dear`, `Hello there`, `Hi friend`, `Greetings`, `To whom it may concern`)
 - No third-person company references (`[Company] offers`, `[Company] helps`)
 - No fake urgency, misleading subject lines, excessive links, or promotional formatting
 
@@ -158,10 +160,10 @@ Before approving any copy:
 
 **If flags cleared:** run `/smartlead-spintax` before upload, then launch via `/smartlead-campaign-upload-public`.
 
-**If flags fired:** back to `/campaign-copywriting` to rewrite the flagged lines. Re-run this check after.
+**If flags fired:** back to `/cold-email-generator` to rewrite the flagged lines. Re-run this check after.
 
 **Or wait:** this skill auto-triggers on every copy draft — there's no standalone "next". Continue whatever copy work you were doing.
 
 ## Related skills
 
-- `/campaign-copywriting` — produces the copy this skill screens
+- `/cold-email-generator` — produces the copy this skill screens
