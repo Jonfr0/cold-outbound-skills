@@ -189,7 +189,7 @@ print(f'Written {len(rows)} leads')
 
 ```bash
 export SMARTLEAD_API_KEY=<from .env>
-# run from the skills repo root; lead/variant paths are relative to the engine root (~/Desktop/project/)
+# run from the skills repo root; lead/variant paths are relative to the engine root ($PIPELINE_ROOT, default ~/Desktop/project)
 npx tsx skills/smartlead-campaign-upload-public/scripts/upload.ts \
   --leads=output/niches/<slug>/campaigns/<campaign-slug>/leads.csv \
   --variants=output/niches/<slug>/campaigns/<campaign-slug>/variants.yaml

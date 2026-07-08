@@ -41,7 +41,7 @@ Merge the four outputs into one file:
 
 ```
 ~/cold-email-ai-skills/profiles/<client-slug>/campaign-plan.md   # client work
-~/Desktop/project/profiles/niches/<slug>/campaign-plan.md        # own niche (engine workspace)
+$PIPELINE_ROOT/profiles/niches/<slug>/campaign-plan.md        # own niche (engine workspace)
 ```
 
 Structure:
@@ -72,7 +72,7 @@ Structure:
 **If inboxes are warm and tagged `active`:**
 
 1. `/ai-ark-list-builder` — build the search recipe for this ICP
-2. `/outbound-list-waterfall` — run the niche through the pipeline (engine root: `~/Desktop/project/`)
+2. `/outbound-list-waterfall` — run the niche through the pipeline (engine root: `$PIPELINE_ROOT`)
 3. `/cold-email-generator` — once `stage4_passed.csv` exists
 
 **If inboxes are still warming or don't exist:**

@@ -26,7 +26,7 @@ Domain/inbox provider is deliberately unspecified — skills use provider-neutra
 Skills reference exactly two filesystem roots:
 
 1. **Client root** — `~/cold-email-ai-skills/profiles/<client-slug>/` — all client-level artifacts (`client-profile.yaml`, `campaign-plan.md`, `reply-bot/`, `scores/`, `experiments/`, `compliance/`, `retrospectives/`). Created on first use. One slug per client, never two.
-2. **Engine root** — `~/Desktop/project/` — the pipeline workspace holding the stage scripts (`stage1_merge.py` … `stage4_waterfall.py`, `enrich_personalization.py`), `input/`, `output/niches/<slug>/`, `prompts/`, and niche-level outputs under `profiles/niches/<slug>/`. Skills that invoke scripts declare this root in an "Engine root" note and run commands from that directory.
+2. **Engine root** — `$PIPELINE_ROOT` (defaults to `~/Desktop/project/` on the operator Mac; set the env var on any VPS/worker checkout) — the pipeline workspace holding the stage scripts (`stage1_merge.py` … `stage4_waterfall.py`, `enrich_personalization.py`), `input/`, `output/niches/<slug>/`, `prompts/`, and niche-level outputs under `profiles/niches/<slug>/`. Skills that invoke scripts declare this root in an "Engine root" note and run commands from that directory.
 
 If a path in a skill starts with `output/`, `prompts/`, `input/`, or `profiles/niches/`, it is relative to the engine root.
 
@@ -42,6 +42,7 @@ Set in the engine root `.env` (Python stages) or exported in the shell (TypeScri
 | `MILLIONVERIFIER_API_KEY` | MillionVerifier | outbound-list-waterfall stage 4 |
 | `FINDYMAIL_API_KEY`, `FULLENRICH_API_KEY`, `LEADMAGIC_API_KEY`, `DROPCONTACT_API_KEY` | optional finder fallbacks | stage4_waterfall.py (steps auto-skip if unset) |
 | `SENDER_FIRST_NAME/LAST_NAME/TITLE/COMPANY_NAME/PHYSICAL_ADDRESS` | signatures | smartlead-inbox-manager set-signatures.ts |
+| `PIPELINE_ROOT` | engine workspace location | all script-invoking skills (default `~/Desktop/project`) |
 
 AI ARK is accessed through its MCP server, not an env var.
 

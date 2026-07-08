@@ -5,7 +5,7 @@ description: Orchestrator for the full outbound list-building pipeline — Phase
 
 # Outbound List Waterfall
 
-> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `~/Desktop/project/`. Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
+> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `$PIPELINE_ROOT` (defaults to `~/Desktop/project` on the operator Mac; set the env var on the VPS/worker checkout). Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
 
 One pipeline, six gates, five Python scripts, and a few skills at the edges. This skill tells you which phase to run, in what order, with what command, what to check, when to stop, and what each gate costs — for one niche at a time through Stage 2, and optimally batched for Stages 3 and 4.
 
@@ -219,7 +219,9 @@ Use `stage4_waterfall.py dry-run` to get exact projected call counts:
 python3 stage4_waterfall.py dry-run --niche "<niche name>"
 ```
 
-**Do not run `stage4_waterfall.py run` until the user confirms the cost estimate.**
+**Spend authorization — two modes:**
+- **Operator mode** (a human is driving this session): do not run `stage4_waterfall.py run` until the user confirms the cost estimate.
+- **Worker mode** (autonomous pipeline run): auto-proceed only if the dry-run projected total is ≤ the per-run budget cap in the worker's config. Over cap → stop, mark the run `blocked`, and escalate with the cost estimate above. Never raise or reinterpret the cap yourself.
 
 ### Step 5c — Run the waterfall
 
@@ -276,7 +278,7 @@ This is the final gate before copy and send. The scorecard grades the list on:
 - Email verification coverage
 - ICP fit distribution
 
-A grade of A or above proceeds to copy. Below A: address the scorecard action items before handing off.
+A grade of B or above proceeds to copy (same bar as `/list-quality-scorecard` and the upload pre-checks). Below B: address the scorecard action items and re-run until ≥ B before handing off.
 
 **Handoff:** `output/niches/<slug>/stage4_passed.csv` is the final product. Pass it to `/cold-email-generator` (copy) → `/spam-word-checker` (QA) → `/smartlead-campaign-upload-public` (upload).
 

@@ -5,7 +5,7 @@ description: Pre-send quality scorecard for any lead list. Grades duplicate rate
 
 # List Quality Scorecard
 
-> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `~/Desktop/project/`. Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
+> **Engine root:** the pipeline scripts (`stage1_*.py` … `stage4_waterfall.py`) live in the pipeline workspace at `$PIPELINE_ROOT` (defaults to `~/Desktop/project` on the operator Mac; set the env var on the VPS/worker checkout). Run all script commands from that directory. Paths like `output/niches/<slug>/…`, `prompts/…`, and `input/…` are relative to that root.
 
 A CSV of 800 leads is not the same as a good list of 800 leads. This skill grades your list across quality dimensions BEFORE you send, catching preventable waste.
 

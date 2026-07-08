@@ -170,7 +170,7 @@ Pick based on:
 
 Save the full brainstorm + top picks to:
 ```
-~/Desktop/project/profiles/niches/<slug>/lead-magnets.md   # for niche work (engine workspace)
+$PIPELINE_ROOT/profiles/niches/<slug>/lead-magnets.md   # for niche work (engine workspace)
 ~/cold-email-ai-skills/profiles/<client-slug>/lead-magnets.md   # for client work
 ```
 

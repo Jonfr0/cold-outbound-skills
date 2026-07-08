@@ -275,7 +275,7 @@ Adjust `--content-chars` (default 2500) to trade content richness for cost. Do n
 
 ## Workspace adapter (optional)
 
-> **Engine root:** `enrich_personalization.py` and `stage2_icp_gate.py` live in the pipeline workspace at `~/Desktop/project/`. Run the commands below from that directory; `output/…` and `prompts/…` paths are relative to it.
+> **Engine root:** `enrich_personalization.py` and `stage2_icp_gate.py` live in the pipeline workspace at `$PIPELINE_ROOT` (defaults to `~/Desktop/project`; set the env var on the VPS/worker checkout). Run the commands below from that directory; `output/…` and `prompts/…` paths are relative to it.
 
 If the workspace contains `enrich_personalization.py`, it adapts this skill to a specific repo layout. Current flags and paths:
 
