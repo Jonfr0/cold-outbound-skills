@@ -77,6 +77,12 @@ dig TXT _dmarc.<domain> +short   # DMARC
 
 Outputs: domain, spf_present, spf_strict, dkim_present, dmarc_present, dmarc_policy (none/quarantine/reject).
 
+For the **blacklist / URI-reputation layer** (which the Smartlead API doesn't cover), run
+`/domain-guardian` (`skills/domain-guardian/scripts/check_domain.sh <domain>`) on each sending domain **and** on the
+link domains in your body copy (privacy/unsubscribe/tracking). It's a free DNS check against
+SURBL/URIBL/Spamhaus/Barracuda and flags ISP-range noise (UCEPROTECT) so you don't chase false
+alarms. Do this before running the paid spam-placement test below.
+
 ### 3. Pull sent + reply + bounce metrics per campaign/inbox
 
 ```bash

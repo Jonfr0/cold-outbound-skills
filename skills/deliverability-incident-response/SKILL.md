@@ -1,6 +1,6 @@
 ---
 name: deliverability-incident-response
-description: Triage playbook for when cold email deliverability breaks. Decision-tree guidance for "I landed in spam", "bounce rate spiked", "domain blacklisted", "inbox blocked in warmup", "reply rate dropped". Tells you what to check first, what to fix, and how long the fix takes. Pair with /email-deliverability-audit for diagnosis.
+description: Triage playbook for when cold email deliverability breaks. Decision-tree guidance for "I landed in spam", "bounce rate spiked", "domain blacklisted", "inbox blocked in warmup", "reply rate dropped". Tells you what to check first, what to fix, and how long the fix takes. Pair with /email-deliverability-audit for diagnosis and /domain-guardian for blacklist/auth confirmation.
 ---
 
 # Deliverability Incident Response
@@ -13,7 +13,7 @@ Things break. When they do, you need a playbook — not panic. This skill is the
 |---|---|---|---|
 | Reply rate dropped sharply | Deliverability — emails in spam | Run spam placement test | 1-14 days |
 | Bounce rate spiked >3% | Bad list OR domain reputation | Check bounce types | 1-3 days |
-| Domain blacklisted | Shared IP bad actor OR your domain got flagged | Check blacklists, rotate if needed | 7-30 days |
+| Domain blacklisted | Shared IP bad actor OR your domain got flagged | `/domain-guardian` to confirm + tier the listing, rotate if needed | 7-30 days |
 | Inbox blocked in warmup | Warmup network flagged sending patterns | Pause, investigate, maybe replace | 1-7 days |
 | Gmail marking as promotional | Content triggers (links, images, HTML) | Simplify content | 1-3 days |
 
@@ -101,14 +101,21 @@ Slow way down. Cut daily volume 50% per inbox for 2 weeks. Run warmup more aggre
 
 ### Step 1: Confirm the blacklist
 
-Check:
-- Spamhaus, Barracuda, SURBL via `/email-deliverability-audit` → spam-test report → blacklist detail
-- MX Toolbox (https://mxtoolbox.com/blacklists.aspx) for a second opinion
+Run `/domain-guardian` (`skills/domain-guardian/scripts/check_domain.sh <domain>`) on the affected domain **and** on any
+domain that appears as a link in your body copy (privacy/unsubscribe/tracking domains) — URI lists
+judge the link domains, not just the sender. It's a free, no-API-key DNS check that already discounts
+noise. Confirm with MX Toolbox (https://mxtoolbox.com/blacklists.aspx) if you want a second opinion.
 
-### Step 2: What tier of blacklist?
+### Step 2: What tier of blacklist? (`/domain-guardian` labels these for you)
 
-- **Domain on Spamhaus DBL or SURBL** → serious. You may need to replace the domain entirely.
-- **Sending IP on a DNSBL** → usually the IP pool's fault (not yours, if on a managed provider's shared IPs). Most providers rotate IPs; wait 1-2 weeks.
+- **Domain on Spamhaus DBL or SURBL** (🔴 high signal) → serious. It's a *domain-level* listing driven
+  by your link domain appearing in spam-trapped mail — the URL path is irrelevant; fix list hygiene, not
+  the URL. You may need to replace the domain.
+- **Sending IP on a real DNSBL** (Spamhaus ZEN, Barracuda) → usually the IP pool's fault, not yours, on a
+  managed provider's shared IPs. Most providers rotate IPs; wait 1-2 weeks. Note: when you send via
+  Google/Smartlead, a listing on your *website's* host IP is unrelated to your mail.
+- **UCEPROTECT-L2/L3 or other ISP-range list** (⚪ noise) → **ignore.** These list entire provider netblocks
+  (e.g. all of Cloudflare), are pay-to-delist, and almost nobody filters inbound on them. Do not act, do not pay.
 - **Minor list (e.g., Barracuda)** → submit delisting request at their portal. Usually resolved in 3-7 days.
 
 ### Step 3: Replace vs repair

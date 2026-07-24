@@ -80,6 +80,7 @@ Each stage is owned by exactly one skill. Helpers attach to a stage; ops skills 
 - **"Upload the campaign"** → `/smartlead-campaign-upload-public` (always DRAFT)
 - **"Is the campaign working?"** → `/positive-reply-scoring`
 - **"Something broke / spam / bounces"** → `/deliverability-incident-response`; scheduled health checks → `/email-deliverability-audit`
+- **"Is my domain blacklisted / why am I on SURBL / check domain reputation"** → `/domain-guardian` (free DNS/RBL + auth check, pre-launch and incident)
 - **"What should I do this week?"** → `/cold-email-weekly-rhythm`
 
 ## Skill catalog
@@ -109,6 +110,7 @@ Each stage is owned by exactly one skill. Helpers attach to a stage; ops skills 
 | Ops | `/email-deliverability-audit` | Auth + inbox health + performance audit; weekly/monthly. |
 | Ops | `/deliverability-incident-response` | Triage decision trees when deliverability breaks. |
 | Ops | `/deliverability-test-public` | Reply/bounce comparison by inbox type. |
+| Ops | `/domain-guardian` | Free DNS/RBL blacklist + SPF/DKIM/DMARC check for sending and link domains; burn-prevention limits; cuts through blacklist noise (UCEPROTECT ISP-range). Pre-launch and blacklist incidents. |
 | Ops | `/experiment-design` | Single-variable tests once baseline data exists. |
 | Ops | `/cold-email-weekly-rhythm` | The Monday/Wednesday/Friday operating cadence. |
 | Writing | `/deslop` | Remove AI writing patterns from long-form prose (not for the 50-word emails themselves). |
