@@ -101,11 +101,18 @@ check_domain() {
   dmarc=$(dig +short TXT "_dmarc.$d" | grep -i 'v=DMARC1' | head -1)
   echo "  SPF   : ${spf:-❌ MISSING}"
   echo "  DMARC : ${dmarc:-❌ MISSING}"
-  case "$dmarc" in
-    *p=none*)   echo "          ⚠  p=none — monitoring only, no enforcement" ;;
-    "")         ;;
-    *)          echo "          ✅ enforcing policy present" ;;
-  esac
+  if [ -n "$dmarc" ]; then
+    # Parse the top-level p= tag specifically. A naive *p=none* substring match
+    # is wrong: it also matches sp=none (the subdomain policy), falsely flagging
+    # an enforcing record. The char before a real p= is a space/semicolon/quote,
+    # never a letter, so this excludes sp=.
+    local pol; pol=$(echo "$dmarc" | grep -oE '[;[:space:]"]p=[a-z]+' | head -1 | cut -d= -f2)
+    case "$pol" in
+      none)              echo "          ⚠  p=none — monitoring only, no enforcement" ;;
+      quarantine|reject) echo "          ✅ p=$pol — enforcing" ;;
+      *)                 echo "          ⚠  no top-level p= policy found" ;;
+    esac
+  fi
   echo
 
   # --- Verdict -----------------------------------------------------------
