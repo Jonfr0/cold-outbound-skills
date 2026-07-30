@@ -42,6 +42,51 @@ in the AI ARK web app. MCP-first for research and validation. Search-only, never
 
 ---
 
+## Keyword Filter Contract (READ BEFORE ANY KEYWORD SEARCH)
+
+The AI ARK keyword filter is NOT a bare string. In the REST API it is a structured object where
+every keyword phrase is matched against one or more SOURCES, each carrying a MATCH MODE. The MCP
+tool flattens that object into three parameters, and **all three must be sent together**:
+
+| Param | Value | Required |
+|---|---|---|
+| `keyword` | Comma-separated phrases: `erp industrial, software para fabricacion` | Yes |
+| `keywordMode` | `SMART` \| `WORD` \| `STRICT` | Yes |
+| `keywordSources` | `NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY` | **Yes -- never omit** |
+
+`keywordSources` is the one that gets forgotten. It is not optional and it has no default.
+The `Sources:` line printed in every recipe in this skill IS this parameter -- pass it through
+literally, do not treat it as documentation-only decoration.
+
+### Failure signature (memorise this)
+
+Omitting `keywordSources` returns:
+
+    {"error": "401 service unavailable"}
+
+**This is a lying error.** It is not auth, not credits, not an outage. With no source to match
+against, the backend rejects the query and mislabels it as 401. If a keyword search 401s while
+the SAME search without keywords succeeds, the cause is a malformed keyword filter -- add
+`keywordSources` and re-run. Do not report an AI ARK outage, do not tell the user to
+re-authenticate, and do not fall back to offline mode on this error.
+
+### Verified proof (ERP industrial, Spain, 15-250 employees, 2026-07-30)
+
+| Call | Result |
+|---|---|
+| No keyword params at all | 2.099 companies -- works |
+| `keyword` + `keywordMode`, no `keywordSources` | `401 service unavailable` |
+| Bare `keyword` alone, no other filters | `401 service unavailable` |
+| `keyword` + `keywordMode` + `keywordSources` | 36 companies -- works, on-target (Mapex, Ofimatica) |
+
+### Diagnosing a real 401 vs a malformed keyword filter
+
+Run the identical search with the keyword params stripped out. If it returns results, the
+service is healthy and the keyword filter was malformed. Only if the keyword-free search ALSO
+401s is it a genuine service or auth problem.
+
+---
+
 ## Viability Rules (Hard Rules, No Exceptions)
 
 ### Rule 1: Minimum Pool = 200 Companies
@@ -147,10 +192,16 @@ Common fixes:
 | Investment firms in financial | Exclude: investment management |
 | Generic SMART over-matches | Add more specific regulated-sector keywords; or try WORD |
 | WORD over-filtered (below 200) | Back to SMART with more targeted keywords |
+| `401 service unavailable` on a keyword search | Malformed keyword filter, NOT an outage. Add the missing `keywordSources`. See Keyword Filter Contract |
+| Keyword search collapses the pool below 200 | Drop keywords entirely, keep the industry pool, apply the sub-specialism by reading companies individually |
 
 SMART vs WORD rule: Start SMART. If noise >30% from generic matching, try WORD.
 If WORD drops below 200, go back to SMART with more specific keywords instead.
 Never stack both modes.
+
+Baseline rule: run every niche keyword-free FIRST and record that pool, then run the keyword
+variant and record it. Proceed with whichever clears 200 with more headroom, and report both
+numbers. This is two calls per niche and it is what turns the keyword question into data.
 
 Never print request JSON during iteration. Plain English only.
 
@@ -329,6 +380,9 @@ Noise patterns seen:
 
 ## Keyword Mode Decision Tree
 
+Valid modes: `SMART` (semantic/fuzzy), `WORD` (word-boundary match), `STRICT` (exact match).
+Whichever you pick, it travels with `keyword` AND `keywordSources`. See Keyword Filter Contract.
+
 Start: SMART
 
 - totalElements >1000 AND high noise -> try WORD
@@ -337,12 +391,22 @@ Start: SMART
 - totalElements 200-1000 AND quality <60% -> add more specific keywords (do not change mode)
 - totalElements 200-1000 AND quality >=70% -> converged, stay on SMART
 
+STRICT is a last resort: it collapses pools hard and is only worth trying on a niche defined by
+an exact term of art (an acronym, a certification, a regulated designation).
+
 Real-world example (industrial cleaning Spain):
 - SMART generic: 116 results @ 44% quality
 - WORD specific: 22 results @ 70% quality -- too few companies
 - SMART specific (HACCP, alimentaria, farmaceutica): 15 results @ 80% -- niche structurally thin
 
+Real-world example (ERP industrial Spain, 15-250 employees, 2026-07-30):
+- No keywords: 2.099 companies
+- SMART + all 5 sources (erp industrial, mes, software para fabricacion, erp vertical): 36
+- A 98% pool collapse. Below the 200 floor, so this niche runs KEYWORD-FREE and the
+  sub-specialism gets applied by reading each company individually, not by the keyword filter.
+
 Conclusion: keyword mode is often not the root cause. Thin niche coverage in AI ARK is.
+Keywords narrow far harder than they sharpen -- always measure the keyword-free pool first.
 
 ---
 
@@ -379,6 +443,12 @@ Confirmed substitutes for Spain (ordered by confidence):
 - JSON only on explicit user request after handoff.
 - Surface totalElements exactly, always.
 - Bilingual keywords for Spain: ES + EN, all 5 sources by default.
+- Keyword filter is a THREE-param call: `keyword` + `keywordMode` + `keywordSources`. Never
+  send one without the other two. `keywordSources` has no default and omitting it fails.
+- A `401 service unavailable` on a keyword search means a malformed keyword filter, not an
+  outage. Re-run the same search keyword-free to confirm the service is healthy before
+  reporting any problem to the user.
+- Measure the keyword-free pool before the keyword pool, every niche, and report both.
 - Industries from enum only: invented strings return nothing. Run industry_search first.
 - excludeType: government_agency whenever financial or public-sector-adjacent industries included.
 - No person-level keyword filters for field-service or jargon-light niches.
