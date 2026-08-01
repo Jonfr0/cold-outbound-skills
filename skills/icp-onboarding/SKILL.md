@@ -61,7 +61,7 @@ Ask these questions in order. Do NOT batch them — wait for each answer before 
 3. **What job title buys this?** (Push back if they say "CEO" for anything >50 employees — probably not true. Expect titles like: Founder, CEO, CTO, VP Sales, Head of Marketing, Director of Operations, CFO.)
 4. **Headcount range — hard minimum and hard maximum?** (E.g., 11–200. Not "SMB" — actual numbers.)
 5. **Industries — in or out?** (Use common B2B categories. Mark IN or OUT — no fuzzy.)
-6. **Geography — which countries or regions?** Be specific. "Europe" is not an answer — name the countries.
+6. **Geography — which countries or regions?** Be specific. "Europe" and "North America" are not answers — name the countries. This decides which compliance regime applies, so it is not a soft preference: US → CAN-SPAM via `/outbound-compliance-check`; EU/EEA → GDPR via `/gdpr-compliance-check`; Canada, UK, and Australia are currently **not sendable** by this pipeline (see `skills/outbound-compliance-check/references/regime-matrix.md`). If the answer is anything other than US-only, flag it now rather than at upload time.
 7. **Any triggers that matter?** (Recent fundraise, new hires in a role, tech on website, recent product launch.)
 8. **Any disqualifiers?** (Competitors, existing customers, partners — domains to exclude.)
 9. **Your offer / hook — what are you asking them to do?** (E.g., "book a 15-min call", "try our free audit", "reply with a Y and I'll send details".)

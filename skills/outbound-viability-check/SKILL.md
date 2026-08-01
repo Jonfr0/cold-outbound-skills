@@ -54,7 +54,7 @@ Beyond Layer 1, cold email fails in only three structural situations — everyth
 
 Do not exclude a niche because its inbox is "saturated." Saturation is an execution problem solved by a tighter ICP and a sharper hook. The following are commonly mistaken for exclusions but are viable with clean targeting:
 
-- **B2B SaaS** — one of the most documented cold-email channels in existence. Saturation is real in US Series-A+ SaaS, but narrowing the ICP fixes it (a documented case moved reply rates from 2% to 11% by going from "all SaaS" to a specific company-size + tech-stack segment). Under-resourced markets (e.g. Spain) respond especially well.
+- **B2B SaaS** — one of the most documented cold-email channels in existence. Saturation is real in US Series-A+ SaaS, and narrowing the ICP is the fix: a documented case moved reply rates from 2% to 11% by going from "all SaaS" to a specific company-size + tech-stack segment. Assume the buyer already gets 20+ cold emails a day and that nothing about the market is going to soften — the ICP and the hook are the only levers.
 - **HR Directors** — saturation is a US-enterprise problem. HR Directors at 50–200 person manufacturing/logistics firms are not drowning in cold email.
 - **Marketing automation / CRM consulting** — HubSpot/Salesforce partners and CRM implementation firms actively acquire clients via cold email. Concrete, ROI-attributable pitch. (Distinct from Layer 1 IT MSP — judge the offer, not the adjacency.)
 - **Corporate wellness** — no hard saturation data outside US enterprise. Mid-size-company HR buyers are reachable.
@@ -169,7 +169,7 @@ NEXT STEP
 ## Examples
 
 **Example 1 — GO (B2B SaaS — saturation is an ICP problem, not a fail)**
-> Spanish B2B SaaS, $18k average annual contract, ~85% gross margin, sells field-service software to mid-market logistics and facilities companies. Founder-led sales, books demos off LinkedIn and a small SDR effort. Wants more pipeline.
+> US B2B SaaS, $18k average annual contract, ~85% gross margin, sells field-service software to mid-market logistics and facilities companies. Founder-led sales, books demos off LinkedIn and a small SDR effort. Wants more pipeline.
 
 ```
 VERDICT: go
@@ -188,10 +188,11 @@ GATE 2 — CHANNEL FIT
   Structural blocker: NONE — already books demos with net-new accounts
 
 SUMMARY
-  B2B SaaS is not an exclusion. Inbox saturation is real in US Series-A+ SaaS but is
-  an execution problem fixed by a tight ICP — and a Spanish, under-resourced market
-  responds well to clean outbound. Tighten the ICP to a specific vertical + company
-  size and the hook does the work.
+  B2B SaaS is not an exclusion. Inbox saturation is real in US Series-A+ SaaS but is an
+  execution problem fixed by a tight ICP, not a reason to walk. Field-service software
+  for logistics and facilities is a specific enough wedge that the saturation objection
+  mostly evaporates — these buyers are not the ones drowning in SaaS pitches. Tighten to
+  one vertical + a company-size band and the hook does the work.
 
 NEXT STEP
   Proceed to icp-onboarding. Narrow to one vertical (logistics OR facilities) and a

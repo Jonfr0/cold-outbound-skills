@@ -10,21 +10,27 @@ description: >
   screens AI-generated or AI-sent outreach against 2026 EU AI Act transparency and
   human-oversight obligations, updates the sequence with Smartlead-compatible AI
   disclosure footers when legally required, and saves a Legitimate Interest Assessment
-  (LIA) per campaign for audit trail. Trigger on "check compliance," "validate GDPR," "AI Act
-  outreach compliance," "is this campaign compliant," "run an LIA," "review this
-  sequence for compliance," mentions of LSSI-CE, AEPD, ePrivacy, AI disclosure, or
-  before any upload/send if no compliance check has run yet. A structured screen, not
-  a legal opinion — never issues "compliant"; the most permissive outcome is "pass —
-  no flags raised."
+  (LIA) per campaign for audit trail. **Europe-only — this is the optional EU branch, not
+  the default gate.** Use it only when a campaign targets EU/EEA recipients. For US
+  campaigns use `/outbound-compliance-check` instead. Trigger on "validate GDPR," "GDPR
+  check," "EU compliance," "AI Act outreach compliance," "run an LIA," mentions of
+  LSSI-CE, AEPD, ePrivacy, Lista Robinson, legitimate interest, or a campaign targeting
+  any European market. A structured screen, not a legal opinion — never issues
+  "compliant"; the most permissive outcome is "pass — no flags raised."
 ---
 
 # GDPR / LSSI-CE Compliance Check
 
+**Optional EU branch.** The default compliance gate in this pipeline is
+`/outbound-compliance-check` (US / CAN-SPAM). Use this skill instead when, and only when,
+a campaign targets EU/EEA recipients.
+
 **Pipeline position:** runs after `cold-email-generator`, before uploading to Smartlead.
 
 ```
-outbound-viability-check → icp-onboarding → ai-ark-list-builder
-  → fetch / gate / QA → cold-email-generator → gdpr-compliance-check → Smartlead → send
+outbound-viability-check → icp-onboarding → list build
+  → fetch / gate / QA → cold-email-generator → outbound-compliance-check → Smartlead → send
+                                                        └─ EU campaign? → gdpr-compliance-check
 ```
 
 **What this is:** a structured pre-flight screen, plus the actual Legitimate Interest

@@ -3,8 +3,8 @@
 Grade a lead list across quality dimensions before sending.
 
 Usage:
-  python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage4_passed.csv
-  python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage3_passed.csv
+  python3 scripts/score_list.py --list=output/niches/b2b-saas-us-11-200/stage4_passed.csv
+  python3 scripts/score_list.py --list=output/niches/b2b-saas-us-11-200/stage3_passed.csv
   python3 scripts/score_list.py --list=leads.csv --out=scorecard.md
 
 Auto-detects stage3 vs stage4 from column presence:
@@ -20,57 +20,67 @@ import argparse
 from pathlib import Path
 from collections import Counter
 
-# ── Bad title patterns (Spanish + English, B2B Spain context) ────────────────
+# ── Bad title patterns (US B2B context) ──────────────────────────────────────
 
 BAD_TITLE_PATTERNS = [
-    # Interns / students
-    re.compile(r'\bbecari[oa]\b', re.I),
+    # Interns / students / early career
     re.compile(r'\bintern(ship)?\b', re.I),
-    re.compile(r'\bestudiante\b', re.I),
-    re.compile(r'\bpráctic[ao]s?\b', re.I),
-    re.compile(r'\bpractica[s]?\b', re.I),
     re.compile(r'\btrainee\b', re.I),
+    re.compile(r'\bstudent\b', re.I),
+    re.compile(r'\bapprentice\b', re.I),
+    re.compile(r'\bjunior\b', re.I),
+    re.compile(r'\bentry[-\s]level\b', re.I),
     # Support / admin / coordination
-    re.compile(r'\bcoordinador[a]?\b', re.I),
     re.compile(r'\bcoordinator\b', re.I),
-    re.compile(r'\basistente\b', re.I),
     re.compile(r'\bassistant\b', re.I),
-    re.compile(r'\badministrativ[oa]\b', re.I),
-    re.compile(r'\brecepcionista\b', re.I),
-    re.compile(r'\bsecretari[oa]\b', re.I),
-    re.compile(r'\bauxiliar\b', re.I),
-    # Retired / former / ex-
+    re.compile(r'\breceptionist\b', re.I),
+    re.compile(r'\bsecretary\b', re.I),
+    re.compile(r'\bclerk\b', re.I),
+    re.compile(r'\badministrator\b', re.I),
+    re.compile(r'\bsupport\s+(rep|agent|specialist)\b', re.I),
+    # Individual contributor signals that rarely hold budget
+    re.compile(r'\banalyst\b', re.I),
+    re.compile(r'\bspecialist\b', re.I),
+    re.compile(r'\btechnician\b', re.I),
+    re.compile(r'\bassociate\b', re.I),
+    re.compile(r'\brepresentative\b', re.I),
+    # Retired / former / between roles — very common noise on US LinkedIn exports
     re.compile(r'\bex[-\s]', re.I),
     re.compile(r'\bformer\b', re.I),
-    re.compile(r'\bretirad[oa]\b', re.I),
-    re.compile(r'\bjubilad[oa]\b', re.I),
+    re.compile(r'\bretired\b', re.I),
+    re.compile(r'\bopen\s+to\s+work\b', re.I),
+    re.compile(r'\bseeking\b', re.I),
+    re.compile(r'\blooking\s+for\s+(work|opportunities)\b', re.I),
+    re.compile(r'\bin\s+transition\b', re.I),
+    re.compile(r'\bself[-\s]employed\b', re.I),
     # Part-time
     re.compile(r'\bpart[-\s]time\b', re.I),
-    re.compile(r'\bjornada\s+parcial\b', re.I),
+    re.compile(r'\bcontractor\b', re.I),
 ]
 
-# Titles that signal decision-maker / senior IC (B2B Spain)
+# Titles that signal decision-maker / senior IC (US B2B).
+# NOTE: US titles inflate. "VP" at a 25-person company is often an IC, and "Director"
+# can mean anything. Read these alongside company_size — a senior-title match on a
+# tiny company is weaker evidence than the same match at 100+ employees.
 SENIOR_TITLE_PATTERNS = [
-    re.compile(r'\bdirector[a]?\b', re.I),
-    re.compile(r'\bgerente\b', re.I),
-    re.compile(r'\bresponsable\b', re.I),
+    re.compile(r'\bowner\b', re.I),
+    re.compile(r'\bco[-\s]?founder\b', re.I),
+    re.compile(r'\bfounder\b', re.I),
+    re.compile(r'\bpresident\b', re.I),
+    re.compile(r'\bprincipal\b', re.I),
+    re.compile(r'\bpartner\b', re.I),
+    re.compile(r'\bproprietor\b', re.I),
+    re.compile(r'\bdirector\b', re.I),
+    re.compile(r'\bmanaging\s+director\b', re.I),
+    re.compile(r'\bgeneral\s+manager\b', re.I),
     re.compile(r'\bmanager\b', re.I),
-    re.compile(r'\bhead\b', re.I),
-    re.compile(r'\bjefe[a]?\b', re.I),
+    re.compile(r'\bhead\s+of\b', re.I),
+    re.compile(r'\b[se]vp\b', re.I),
     re.compile(r'\bvp\b', re.I),
     re.compile(r'\bvice.?president', re.I),
-    re.compile(r'\bceo\b', re.I),
-    re.compile(r'\bcto\b', re.I),
-    re.compile(r'\bcfo\b', re.I),
-    re.compile(r'\bcoo\b', re.I),
+    re.compile(r'\bchief\b', re.I),
+    re.compile(r'\bc[eotfimr]o\b', re.I),
     re.compile(r'\bciso\b', re.I),
-    re.compile(r'\bfound(er|ador[a]?)\b', re.I),
-    re.compile(r'\bpartner\b', re.I),
-    re.compile(r'\bsocio[a]?\b', re.I),
-    re.compile(r'\bpresidente\b', re.I),
-    re.compile(r'\bprincipal\b', re.I),
-    re.compile(r'\bdueño[a]?\b', re.I),
-    re.compile(r'\bpropietari[oa]\b', re.I),
 ]
 
 FAKE_NAME_VALUES = {"admin", "info", "contact", "test", "user", "n/a", "na", "unknown", ""}
@@ -402,7 +412,7 @@ def main():
     s, d = dim_title_relevance(rows)
     dims.append(("Title relevance", s, 1.5, d))
     if s < 60:
-        issues.append(f"Low title relevance ({d}) — check seniority filter at AI ARK export")
+        issues.append(f"Low title relevance ({d}) — check the seniority filter at export")
 
     # -- Bad-title detection (weight 1×) --------------------------------------
     s, d, bad_list = dim_bad_titles(rows)

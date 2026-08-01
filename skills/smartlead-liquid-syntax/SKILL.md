@@ -38,7 +38,7 @@ Think of it as: *if the data exists, use it; if not, fall back gracefully.*
 {{#if first_name}} Hey {{first_name}}, {{else}} Hey there, {{/if}}
 ```
 
-- If `first_name` is populated → `Hey María,`
+- If `first_name` is populated → `Hey Sarah,`
 - If `first_name` is empty → `Hey there,`
 
 ### Comparison

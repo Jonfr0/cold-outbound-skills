@@ -52,13 +52,13 @@ A markdown scorecard with:
 
 ```bash
 # Stage 4 (recommended — use this before Smartlead upload)
-python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage4_passed.csv
+python3 scripts/score_list.py --list=output/niches/b2b-saas-us-11-200/stage4_passed.csv
 
 # Stage 3 (optional — use this before spending on enrichment)
-python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage3_passed.csv
+python3 scripts/score_list.py --list=output/niches/b2b-saas-us-11-200/stage3_passed.csv
 
 # Save to file
-python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage4_passed.csv --out=scorecard.md
+python3 scripts/score_list.py --list=output/niches/b2b-saas-us-11-200/stage4_passed.csv --out=scorecard.md
 ```
 
 ## Dimensions
@@ -85,19 +85,21 @@ python3 scripts/score_list.py --list=output/niches/b2b-saas-spain-11-200/stage4_
 
 #### 4. Title relevance
 
-- **What:** % of titles matching senior IC / decision-maker patterns for B2B Spain
-- **Checks:** Director, Gerente, Responsable, Manager, Head, VP, CEO, Founder, CTO, CFO, COO, CISO, Partner
+- **What:** % of titles matching senior IC / decision-maker patterns for US B2B
+- **Checks:** Owner, Founder, Co-Founder, President, Principal, Partner, Proprietor, Director, Managing Director, General Manager, Manager, Head of, VP/SVP/EVP, Chief/C-suite, CISO
+- **Caveat:** US titles inflate. A `VP` at a 20-person company is often an individual contributor. Read this dimension alongside `company_size` rather than trusting it alone.
 - **Score:** 100 if ≥80% match, 50 if 40–80%, 0 if <40%
 
-#### 5. Bad-title detection (Spanish-aware)
+#### 5. Bad-title detection
 
 - **What:** % of titles matching low-value or out-of-scope patterns
-- **Bad patterns (ES + EN):**
-  - Interns / students: `becario`, `becaria`, `intern`, `estudiante`, `prácticas`, `trainee`
-  - Support / admin: `coordinador`, `coordinator`, `asistente`, `assistant`, `administrativo`, `recepcionista`, `secretario`, `auxiliar`
-  - Retired / former: `ex-`, `former`, `retirado`, `jubilado`
-  - Part-time: `part-time`, `jornada parcial`
-  - Micro-company CEO flag: title contains `CEO`/`Founder`/`Fundador` AND `company_size < 3` (flagged separately, not penalized)
+- **Bad patterns:**
+  - Interns / early career: `intern`, `trainee`, `student`, `apprentice`, `junior`, `entry-level`
+  - Support / admin: `coordinator`, `assistant`, `receptionist`, `secretary`, `clerk`, `administrator`, `support rep/agent/specialist`
+  - Individual contributors who rarely hold budget: `analyst`, `specialist`, `technician`, `associate`, `representative`
+  - Between roles: `ex-`, `former`, `retired`, `open to work`, `seeking`, `looking for work/opportunities`, `in transition`, `self-employed`
+  - Part-time / contract: `part-time`, `contractor`
+  - Micro-company CEO flag: title contains `CEO`/`Founder` AND `company_size < 3` (flagged separately, not penalized)
 - **Rule:** <2% is normal, >10% means seniority filter was too loose
 - **Score:** 100 if <2%, drops sharply after
 
@@ -159,7 +161,7 @@ Weighted average (verification and stage 2 gate integrity weighted 2×):
 ```
 === List Quality Scorecard — Stage 4 ===
 
-File: output/niches/b2b-saas-spain-11-200/stage4_passed.csv (768 rows)
+File: output/niches/b2b-saas-us-11-200/stage4_passed.csv (768 rows)
 Grade: A+ (95/100)
 
 Dimensions:

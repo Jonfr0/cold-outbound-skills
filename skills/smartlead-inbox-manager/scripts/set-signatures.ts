@@ -8,7 +8,9 @@
  *   <sender_company_name>
  *   <sender_physical_address>
  *
- * Keeping a real mailing address in the signature is recommended — it's standard practice and covers CAN-SPAM-style rules.
+ * A real mailing address in the signature is REQUIRED, not optional: CAN-SPAM mandates a
+ * valid physical postal address in every commercial email. Must be a real street address,
+ * a USPS-registered PO box, or a private mailbox at a commercial mail receiving agency.
  *
  * Sender identity comes from .env:
  *   SENDER_FIRST_NAME

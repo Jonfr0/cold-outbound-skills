@@ -4,7 +4,9 @@
 name: "REQUIRED — campaign name shown in Smartlead UI"
 
 schedule:
-  timezone: Europe/Madrid           # any IANA timezone
+  timezone: America/Chicago         # any IANA timezone. US default: Central.
+                                    # Smartlead takes ONE timezone per campaign, so CT is
+                                    # the compromise across ET/CT/MT/PT — see SKILL.md.
   days: [1, 2, 3, 4, 5]             # 1=Mon ... 7=Sun
   start_hour: "09:00"               # HH:MM 24-hour
   end_hour: "18:00"

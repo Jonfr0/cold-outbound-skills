@@ -31,7 +31,7 @@ Ask for anything not already provided. Collect in one pass:
    - Website cache (JSON file, keyed by domain)
    - CSV column already on the leads file (e.g. `company_description`, `linkedin_summary`)
    - Neither — content needs to be fetched first (see Step 2)
-5. **Language** — e.g. Spanish (`es`), English (`en`), other. Ask — do not default.
+5. **Language** — defaults to US English (`en`). Only ask when the campaign targets a non-US market.
 6. **Tone** — peer-to-peer, formal, startup-casual, enterprise-professional. Ask the user to describe the brand voice if unclear.
 
 ---
@@ -109,12 +109,12 @@ The output must be **tonally calibrated to this specific company**, not just swa
 | Specificity | "They're a software company" | "They build APM tooling for Ruby on Rails — buyers are platform engineers at mid-size SaaS companies" |
 | Named sector | "Their customers use their product" | "Buyers are CMOs and growth leads at DTC brands running Meta and TikTok" |
 | Named tech/product | "They offer advanced solutions" | "They sell SCADA-integrated conveyors to manufacturing engineers at food and automotive factories" |
-| Spanish (bad) | "Son una empresa de automatización" | "Fabrican etiquetadoras a medida para farmacia y alimentación — compradores: responsables de producción y plant managers" |
-| Spanish (good — too long) | "Diseñan AGVs para almacenes logísticos; sus compradores son directores de operaciones en automoción y distribución que buscan automatizar el flujo interno de materiales." | "Diseñan AGVs y AMRs para automatizar almacenes en automoción y alimentación — sus compradores son directores de operaciones y jefes de almacén." |
+| Too vague | "They're an automation company" | "They build custom labeling machines for pharma and food plants — buyers are production managers and plant managers" |
+| Too long (cut it) | "They design AGVs for logistics warehouses, and their buyers are operations directors at automotive and distribution companies who are looking to automate internal material flow across their facilities." | "They build AGVs and AMRs for warehouse automation in automotive and food — buyers are ops directors and warehouse managers" |
 
 **Every system prompt must include:**
 1. Output format: **1 sentence, 15–25 words, no second sentence, no company name at start**
-2. Forbidden-phrases list (e.g. "never use: 'innovative solutions', 'amplia experiencia', 'se dedican a', 'leveraging'")
+2. Forbidden-phrases list (e.g. "never use: 'innovative solutions', 'se dedican a', 'leveraging'")
 3. Two concrete examples: one bad (generic or too long), one good (1 sentence, specific, tonally calibrated)
 4. No-fabricate rule: never assert facts not present in the content
 5. Thin-content fallback: what to return when content is missing — a generic but true 1-sentence fallback, never invented
@@ -288,8 +288,8 @@ Output CSV:   output/niches/<slug>/stage4_personalized.csv
 Fetch cmd:    python3 stage2_icp_gate.py fetch
 Prompt path:  prompts/personalization_<niche-slug>.md
 Example:      python3 enrich_personalization.py submit \
-                --niche "Automatización Industrial Spain" \
-                --prompt-file prompts/personalization_automatizacion_industrial_spain.md
+                --niche "Industrial Automation US" \
+                --prompt-file prompts/personalization_industrial_automation_us.md
 ```
 
 The script does not yet support `--csv` and `--cache` flags for arbitrary paths. For other clients: either place their CSV into the `output/niches/<slug>/` structure and pass `--niche`, or extend the script with generic flags.

@@ -81,7 +81,7 @@ Structure:
 2. `/smartlead-inbox-manager` — warmup ramp, signatures, `active`/`insurance` tags
 3. Start list building in parallel: `/ai-ark-list-builder` — the list will be ready when the inboxes are
 
-Either way, the send path stays: copy → `/spam-word-checker` → `/gdpr-compliance-check` → `/reply-bot-onboarding` → `/smartlead-campaign-upload-public` (DRAFT) → `/positive-reply-scoring` after launch.
+Either way, the send path stays: copy → `/spam-word-checker` → `/outbound-compliance-check` → `/reply-bot-onboarding` → `/smartlead-campaign-upload-public` (DRAFT) → `/positive-reply-scoring` after launch.
 
 ---
 

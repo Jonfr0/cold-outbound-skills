@@ -60,6 +60,39 @@ done
 if [ -n "$missing" ]; then fail "cited files that don't ship:$missing"; else note "OK: every cited scripts/references/assets file exists"; fi
 
 # ---------------------------------------------------------------
+# 4b. Market guard: this library targets the US.
+#     Spain/Spanish/EU-locale markers are permitted ONLY inside the
+#     optional EU branch (gdpr-compliance-check) and where the US
+#     compliance skill deliberately names the EU regime it routes to.
+# ---------------------------------------------------------------
+MARKET_MARKERS='spain|españa|espanol|español|spanish|castellano|madrid|barcelona|latam|hispano|es-ES|es_ES|Europe/Madrid|€|\bEUR\b|darme de baja|lista robinson'
+ALLOW_MARKET='skills/gdpr-compliance-check/|skills/outbound-compliance-check/'
+hits=$(grep -rniE "$MARKET_MARKERS" skills/ README.md 2>/dev/null | grep -vE "^($ALLOW_MARKET)" || true)
+if [ -n "$hits" ]; then
+  fail "Spain/EU market markers outside the EU-branch skills (this library is US-default):"
+  printf '%s\n' "$hits"
+else
+  note "OK: no Spain/EU market markers outside the EU-branch skills"
+fi
+
+# Default sending timezone must be US Central everywhere it is stated
+hits=$(grep -rn 'Europe/' skills/ README.md 2>/dev/null || true)
+if [ -n "$hits" ]; then fail "non-US default timezone found:"; printf '%s\n' "$hits"; else note "OK: no non-US default timezones"; fi
+
+# The default compliance gate is the US one; the EU skill must not be wired
+# into the main pipeline path.
+# The two compliance skills are the router itself and may reference each other freely.
+hits=$(grep -rn 'gdpr-compliance-check' skills/ README.md 2>/dev/null \
+       | grep -vE '^skills/(gdpr|outbound)-compliance-check/' \
+       | grep -viE 'optional|EU |europe|instead|branch|route' || true)
+if [ -n "$hits" ]; then
+  fail "gdpr-compliance-check referenced without marking it the optional EU branch:"
+  printf '%s\n' "$hits"
+else
+  note "OK: gdpr-compliance-check referenced only as the optional EU branch"
+fi
+
+# ---------------------------------------------------------------
 # 5. Engine scripts referenced -> skill must declare the engine root
 # ---------------------------------------------------------------
 missing=""

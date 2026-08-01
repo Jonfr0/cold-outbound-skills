@@ -61,7 +61,7 @@ The upload script maps `domain → company_domain` and `title_clean → title` a
 
 Ask the user to paste:
 1. The full `/cold-email-generator` markdown output (or the path to a saved `.md` file)
-2. The niche slug to confirm the CSV path (e.g., `b2b-saas-spain-11-200`)
+2. The niche slug to confirm the CSV path (e.g., `b2b-saas-us-11-200`)
 
 ### Step 2: Parse the email sequence
 
@@ -85,7 +85,7 @@ Ask the user to confirm or override these defaults:
 
 ```
 Campaign name:           [niche name] — [YYYY-MM-DD]
-Timezone:                Europe/Madrid
+Timezone:                America/Chicago
 Send days:               Mon–Fri
 Send hours:              09:00–18:00
 Min time between:        20 min
@@ -94,11 +94,36 @@ Inbox tag:               active
 Inbox count:             10
 AI ESP matching:         on
 Follow-up percentage:    50%
-Unsubscribe text:        darme de baja
+Unsubscribe text:        unsubscribe
 Company-level auto-pause: on
 AI categorization:       Smartlead AI on (Interested, Do Not Contact, Information Request, Out Of Office, Wrong Person)
 High bounce protection:  5%
 ```
+
+### Timezone — why Central, and what it costs
+
+Smartlead's `POST /campaigns/{id}/schedule` takes a **single scalar `timezone` per
+campaign**. There is no per-recipient timezone resolution available at any price. The US
+spans four zones, so one campaign-level timezone is always a compromise.
+
+`America/Chicago` at 09:00–18:00 is the default because it lands the send window inside
+business hours in all four:
+
+| Zone | Local send window |
+|---|---|
+| ET | 10:00 – 19:00 |
+| CT | 09:00 – 18:00 |
+| MT | 08:00 – 17:00 |
+| PT | 07:00 – 16:00 |
+
+The cost is real: ET runs an hour late into the evening, and PT loses its whole late
+afternoon. If a niche is heavily concentrated in one zone, override the timezone to match
+that zone rather than accepting the compromise. If a list is genuinely national and the
+send window matters, the only fix is **one campaign per zone cluster**, splitting the list
+on state — more campaigns to manage, but each gets a true local window.
+
+Any `variants.yaml` written before this default changed still carries the old timezone.
+The schema default only applies to newly generated files — check existing ones.
 
 When one person at a company replies, other leads from the same domain in that campaign are paused. Smartlead ignores public domains (gmail.com, outlook.com, etc.). This is enabled via `auto_pause_domain_leads_on_reply: true` in the upload script.
 
@@ -119,7 +144,7 @@ Follow this schema exactly:
 name: "<campaign name>"
 
 schedule:
-  timezone: Europe/Madrid
+  timezone: America/Chicago
   days: [1, 2, 3, 4, 5]
   start_hour: "09:00"
   end_hour: "18:00"
@@ -201,7 +226,7 @@ Expected output:
 ✓ Sequence saved (3 steps, 3 variants on step 1)
 ✓ 10 inboxes attached (tag=active, LRU by daily_sent_count)
 ✓ 768 leads uploaded (8 batches)
-✓ Schedule set (M-F 09:00-18:00 Europe/Madrid, 30/day/inbox)
+✓ Schedule set (M-F 09:00-18:00 America/Chicago, 30/day/inbox)
 
 Campaign is in DRAFT. Review + Start:
 → https://app.smartlead.ai/app/email-campaigns-v2/12345678

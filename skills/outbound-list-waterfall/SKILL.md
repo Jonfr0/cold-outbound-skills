@@ -81,8 +81,8 @@ Check the pass rate and unique domain count from `stage1_results.csv`:
 
 | Condition | Action |
 |---|---|
-| Unique domains passed < 50 | **Stop.** List is too small to gate. Rebuild in AI ARK with looser filters. |
-| Unique domains in pool < 200 | **Stop.** AI ARK pool too small — likely over-filtered. Return to Phase 1. |
+| Unique domains passed < 500 | **Stop.** List is too small to gate. Rebuild in AI ARK with looser filters. |
+| Unique domains in pool < 1,500 | **Stop.** Pool is below the US viability floor — likely over-filtered. Return to Phase 1. |
 | Pass rate < 30% | **Stop + warn.** Show breakdown. Require explicit user confirmation to continue. |
 | Pass rate 30–50% | **Marginal list warning.** Show breakdown. Require explicit user confirmation. |
 | Pass rate > 50% | Report and continue automatically. |
@@ -182,7 +182,7 @@ Run before spending money on email enrichment. The scorecard catches: high dupli
 The waterfall order is fixed in `stage4_waterfall.py` — ascending cost, stop on first verified hit:
 
 1. **MillionVerifier** verifies the existing email — $0.001/call (Findymail `/api/verify` is the automatic fallback verifier if the MV key is missing or errors)
-2. **Permutation sweep** — up to ~15 name-pattern guesses per lead (Spanish compound names handled), each checked with the verifier; zero finder cost
+2. **Permutation sweep** — up to ~15 name-pattern guesses per lead (compound and hyphenated surnames handled), each checked with the verifier; zero finder cost
 3. **Findymail** `search/name` (name + domain) — $0.040/hit
 4. **Findymail** `business-profile` (linkedin_url) — $0.040/hit
 5. **FullEnrich** bulk enrich (name+domain or linkedin_url, async poll) — $0.029/hit

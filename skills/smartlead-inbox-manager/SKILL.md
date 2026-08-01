@@ -97,7 +97,7 @@ Acme
 - `{from_name}` — the inbox's own `from_name` field if set (different personas per inbox), else `SENDER_FIRST_NAME + SENDER_LAST_NAME` from `.env`
 - `{title}` — `SENDER_TITLE` env var
 - `{company}` — `SENDER_COMPANY_NAME` env var
-- `{address}` — `SENDER_PHYSICAL_ADDRESS` env var (recommended — a real mailing address in the footer keeps you on the right side of CAN-SPAM and similar rules)
+- `{address}` — `SENDER_PHYSICAL_ADDRESS` env var. **Required, not optional.** CAN-SPAM mandates a valid physical postal address in *every* commercial email, not just the first in a sequence. It must be a real street address, a USPS-registered PO box, or a private mailbox at a commercial mail receiving agency — an address you don't actually receive mail at does not satisfy it. Leaving this unset ships a campaign that violates CAN-SPAM on every send. `/outbound-compliance-check` fails a campaign outright when it's missing.
 
 **Required `.env` entries for the default template** — all five must be set in the repo-root `.env` before running `set-signatures.ts`:
 ```

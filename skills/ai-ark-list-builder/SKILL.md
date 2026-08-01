@@ -7,7 +7,7 @@ description: >-
   lead list, prospect list, or audience in AI ARK; mentions "AI ARK search", "company search",
   "people search", "find the people from those companies", "ICP for list building"; hands over
   ICP fields; pastes a niche or example company and asks for filters; or asks to refine a list.
-  Default to Spain + Spanish when unspecified, adapt to any market named.
+  Default to United States + English when unspecified, adapt to any market named.
 ---
 
 # AI ARK List Builder
@@ -50,7 +50,7 @@ tool flattens that object into three parameters, and **all three must be sent to
 
 | Param | Value | Required |
 |---|---|---|
-| `keyword` | Comma-separated phrases: `erp industrial, software para fabricacion` | Yes |
+| `keyword` | Comma-separated phrases: `warehouse management, fulfillment software` | Yes |
 | `keywordMode` | `SMART` \| `WORD` \| `STRICT` | Yes |
 | `keywordSources` | `NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY` | **Yes -- never omit** |
 
@@ -70,14 +70,14 @@ the SAME search without keywords succeeds, the cause is a malformed keyword filt
 `keywordSources` and re-run. Do not report an AI ARK outage, do not tell the user to
 re-authenticate, and do not fall back to offline mode on this error.
 
-### Verified proof (ERP industrial, Spain, 15-250 employees, 2026-07-30)
+### Verified proof (vertical-ERP niche, 15-250 employees, 2026-07-30)
 
 | Call | Result |
 |---|---|
 | No keyword params at all | 2.099 companies -- works |
 | `keyword` + `keywordMode`, no `keywordSources` | `401 service unavailable` |
 | Bare `keyword` alone, no other filters | `401 service unavailable` |
-| `keyword` + `keywordMode` + `keywordSources` | 36 companies -- works, on-target (Mapex, Ofimatica) |
+| `keyword` + `keywordMode` + `keywordSources` | 36 companies -- works, on-target |
 
 ### Diagnosing a real 401 vs a malformed keyword filter
 
@@ -89,16 +89,25 @@ service is healthy and the keyword filter was malformed. Only if the keyword-fre
 
 ## Viability Rules (Hard Rules, No Exceptions)
 
-### Rule 1: Minimum Pool = 200 Companies
-If Round 1 returns less than 200 totalElements, discard the niche, do not iterate.
+### Rule 1: Minimum Pool = 1,500 Companies
+If Round 1 returns less than 1,500 totalElements, discard the niche, do not iterate.
 
 | Pool | Verdict |
 |---|---|
-| <50 | Discard. Bifurcate or replace. |
-| 50-149 | Marginal. 1 campaign only. Proceed with explicit user OK. |
-| 150-199 | Below threshold. Discard. |
-| 200-299 | Viable. 2-3 campaign rounds. |
-| 300+ | Solid. Scale, segment, rotate. |
+| <500 | Discard. Bifurcate or replace. |
+| 500-1,499 | Marginal. 1 campaign only. Proceed with explicit user OK. |
+| 1,500-4,999 | Viable. Multiple campaign rounds. |
+| 5,000+ | Solid. Scale, segment, rotate. |
+
+**Why this floor.** The US market holds roughly 2 million emailable decision-makers at
+10-200 employee companies. In a market that size, the question is no longer "does a pool
+exist" — it is "is this pool worth working." The floor is derived from
+`/experiment-design`'s own requirement of 2,000+ leads per experiment arm: at the
+2-contacts-per-company export cap, a single clean A/B test consumes ~2,000 companies, and
+a niche you intend to run for more than one round needs meaningful headroom past that.
+
+These numbers are a starting calibration, not measured truth. Recalibrate against real
+`totalElements` counts as US niches come through, and update this table when you have them.
 
 ### Rule 2: Iterate Until 80% Quality, Hard Cap = 5 Iterations
 Keep iterating company search until sample quality reaches >=80%. If the cap is hit before
@@ -124,15 +133,24 @@ Confirm AI ARK MCP tools are loaded. If not, tell the user and offer offline mod
 
 ### Step 1: Gather ICP
 Target role, niche/industry, company size, geography, solution. Use what is in conversation.
-Default to Spain. Ask ONE consolidated question only if critical input is missing and can't be inferred.
+Default to the United States. Ask ONE consolidated question only if critical input is missing
+and can't be inferred.
 
 ### Step 2: Channel-fit gate
 Refuse for tender-driven, RFP-driven, or pure-relationship niches. Redirect to cold-email-viable sub-niche.
 
 ### Step 3: Niche viability pre-check
-Can this niche hit 200 in AI ARK Spain? Use the Niche Library and Industry Coverage appendix.
-Known structural failures: HVAC installers (16 results), customs brokerage (82 results, unfilterable).
-Say so immediately and propose substitutes rather than wasting iterations.
+Can this niche clear 1,500 companies? Run the keyword-free baseline first (Step 7) and read the
+number before investing iterations.
+
+There is no pre-verified US niche library yet — this skill was rebuilt for the US market and
+the empirical pool counts have to be earned niche by niche. **Do not assume a niche is thin
+before measuring it.** US pools run roughly 15-40x their European equivalents, and a niche
+that is structurally unviable in a small market is often comfortably viable here. Measure,
+then judge.
+
+As US niches clear, record the verified `totalElements`, the working filter recipe, and any
+noise pattern worth remembering, so this step stops being guesswork.
 
 ### Step 4: Research the niche
 Always run `industry_search` FIRST with 3-5 keyword variants. Mandatory.
@@ -154,13 +172,13 @@ Present like this:
   - Industry include: [exact enum values CSV]
   - Industry exclude: [exact enum values CSV]
   - Type exclude: [government_agency, non_profit if relevant]
-  - Keywords ([SMART/WORD]): [bilingual CSV]
+  - Keywords ([SMART/WORD]): [CSV]
   - Sources: NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY
 
   People:
   - Seniority: [enum values]
-  - Titles include: [bilingual CSV]
-  - Titles exclude: [bilingual CSV]
+  - Titles include: [CSV]
+  - Titles exclude: [CSV]
   - Location: [country]
 
 WAIT for user approval. If they say "lanzamos" / "go" / "arrancamos" / "si" -> proceed immediately.
@@ -174,7 +192,7 @@ Call `company_search` with size: 25. Report:
 4. Root cause of noise (WHY are bad companies appearing)
 5. Proposed fix, or final recipe if quality >= 80%
 
-If totalElements < 200: discard immediately.
+If totalElements < 1,500: discard immediately.
 
 ### Step 7: Iterate Company Search (target 80%, hard cap 5 rounds)
 
@@ -191,16 +209,16 @@ Common fixes:
 | Recruitment in outsourcing | Exclude: staffing and recruiting |
 | Investment firms in financial | Exclude: investment management |
 | Generic SMART over-matches | Add more specific regulated-sector keywords; or try WORD |
-| WORD over-filtered (below 200) | Back to SMART with more targeted keywords |
+| WORD over-filtered (below 1,500) | Back to SMART with more targeted keywords |
 | `401 service unavailable` on a keyword search | Malformed keyword filter, NOT an outage. Add the missing `keywordSources`. See Keyword Filter Contract |
-| Keyword search collapses the pool below 200 | Drop keywords entirely, keep the industry pool, apply the sub-specialism by reading companies individually |
+| Keyword search collapses the pool below 1,500 | Drop keywords entirely, keep the industry pool, apply the sub-specialism by reading companies individually |
 
 SMART vs WORD rule: Start SMART. If noise >30% from generic matching, try WORD.
-If WORD drops below 200, go back to SMART with more specific keywords instead.
+If WORD drops below 1,500, go back to SMART with more specific keywords instead.
 Never stack both modes.
 
 Baseline rule: run every niche keyword-free FIRST and record that pool, then run the keyword
-variant and record it. Proceed with whichever clears 200 with more headroom, and report both
+variant and record it. Proceed with whichever clears 1,500 with more headroom, and report both
 numbers. This is two calls per niche and it is what turns the keyword question into data.
 
 Never print request JSON during iteration. Plain English only.
@@ -210,7 +228,7 @@ Never print request JSON during iteration. Plain English only.
 Mirror company-level filters plus:
 - seniority: owner, founder, partner, c_suite, director
 - Title includes/excludes from Standard Personas
-- location: Spain (or target country)
+- location: United States (or target country)
 
 Report totalElements + quality table of 25-contact sample (same format as company search:
 name | title | company | verdict: PERFECT/Good/Borderline/Noise).
@@ -235,21 +253,21 @@ do not use industry jargon on LinkedIn (cleaning, PRL, field services). This cut
   FINAL RECIPE -- [NICHE NAME]
 
   COMPANY SEARCH
-  Location:         Spain
+  Location:         United States
   Employees:        [min]-[max]
   Industry include: [exact enum CSV]
   Industry exclude: [exact enum CSV]
   Type exclude:     [government_agency, non_profit if used]
-  Keywords [MODE]:  [bilingual CSV]
+  Keywords [MODE]:  [CSV]
   Sources:          NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY
-  Pool:             ~[N] empresas | Quality: ~[X]%
+  Pool:             ~[N] companies | Quality: ~[X]%
 
   PEOPLE SEARCH
   Seniority:        owner, founder, partner, c_suite, director
-  Titles include:   [bilingual CSV]
-  Titles exclude:   [bilingual CSV]
-  Location:         Spain
-  Cap at export:    2 contactos/empresa
+  Titles include:   [CSV]
+  Titles exclude:   [CSV]
+  Location:         United States
+  Cap at export:    2 contacts/company
   Contacts est.:    ~[N]
 
   NEXT STEPS (you do these in the panel):
@@ -262,119 +280,80 @@ do not use industry jargon on LinkedIn (cleaning, PRL, field services). This cut
 
 ---
 
-## Standard Personas -- Spain
+## Standard Personas -- United States
 
 Seniority (all niches): owner, founder, partner, c_suite, director
 
-Title includes (bilingual):
-  gerente, CEO, director general, director comercial, director de ventas,
-  fundador, propietario, socio, managing director, socio director,
-  responsable comercial, jefe de ventas
+Title includes:
+  Owner, President, Founder, Co-Founder, CEO, Managing Partner, Managing Director,
+  Principal, Partner, Chief Operating Officer, Chief Revenue Officer, VP, SVP, EVP,
+  Vice President of Operations, Vice President of Sales, Director of Operations,
+  Head of Operations, General Manager
 
-Title excludes (bilingual):
-  tecnico, operario, supervisor, coordinador, becario, administrativo,
-  jefe de equipo, auxiliar, responsable de turno, intern, trainee, assistant, associate
+Title excludes:
+  intern, trainee, student, assistant, associate, analyst, specialist, coordinator,
+  administrator, receptionist, clerk, representative, technician, apprentice,
+  "open to work", "seeking opportunities"
 
-Niche-specific exclusion additions:
-- PRL/Occupational Health: tecnico de PRL, tecnico superior, medico, enfermero, inspector
-- Cleaning/Facilities: jefe de equipo, encargado de limpieza, responsable de contrata
-- Accounting/Asesoria: contable, asesor fiscal junior, graduado en practicas
+Seniority-inflation warning: US job titles inflate hard, and far more than European ones.
+"VP" at a 30-person company is often an individual contributor; "Director" at a 20-person
+agency may report to nobody. Read `company_size` alongside the title rather than trusting
+the title alone, and lean on Owner/President/Founder at the small end where those titles
+still mean what they say.
 
 ---
 
-## Niche Library -- Spain (Verified Results)
+## Building the US Niche Library
 
-### NICHE 1 -- Commercial Cleaning & Facilities Management
-Status: ACTIVE | Pool: ~301 companies
+There is no pre-verified niche library in this skill. It was rebuilt for the US market and
+the pool counts have to be measured, not inherited.
 
-  Employees:        20-200
-  Industry include: janitorial service, facilities services, facilities support services,
-                    facility management, building maintenance
-  Industry exclude: cleaning products, home services, individual and family services,
-                    environmental services
-  Keywords (SMART): limpieza comercial, limpieza oficinas, servicios de limpieza,
-                    cleaning services, facility management, mantenimiento edificios
+Record each niche here as it clears, so the next run starts from data:
+
+```
+### NICHE -- [name]
+Status: ACTIVE / MARGINAL / DISCARDED | Pool: ~[N] companies | Quality: ~[X]%
+Verified: [YYYY-MM-DD]
+
+  Employees:        [min]-[max]
+  Industry include: [exact enum CSV]
+  Industry exclude: [exact enum CSV]
+  Type exclude:     [government_agency, non_profit if used]
+  Keywords [MODE]:  [CSV]
   Sources:          NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY
 
-Niche 3 bifurcation (Industrial Cleaning): Use Niche 1 pool, different messaging.
-Add to messaging variant: limpieza alimentaria, limpieza farmaceutica, HACCP, GMP,
-limpieza industrial especializada.
-Standalone industrial cleaning: 15-22 companies, below threshold, not viable alone.
+Keyword-free baseline: [N]    Keyword variant: [N]
+Noise patterns seen:  [what showed up and which exclusion fixed it]
+```
+
+Two rules for anything recorded here:
+
+1. **Write the date.** Enum coverage and index freshness drift. A pool count with no date
+   is a rumor.
+2. **Never port a pool count across markets.** A niche's viability in one country says
+   nothing about its viability in another. Coverage is a function of how companies in that
+   country self-classify on LinkedIn, which varies enormously by market and by trade.
 
 ---
 
-### NICHE 2 -- Occupational Health Services (PRL / SPA)
-Status: MARGINAL (1 campaign) | Pool: ~106 companies
+## Industry Noise Encyclopedia -- United States
 
-  Employees:        10-150
-  Industry include: business consulting and services, management consulting, compliance,
-                    medical practices, health care
-  Industry exclude: health insurance, home health care, mental health care,
-                    staffing and recruiting, hospitals and health care,
-                    wellness and fitness services
-  Keywords (WORD):  prevencion de riesgos laborales, servicio de prevencion ajeno,
-                    salud laboral, medicina del trabajo, vigilancia de la salud, PRL
-  Sources:          NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY
+Empty by design. The exclusion patterns that matter are market-specific: they come from
+how companies in a given country actually classify themselves, not from the industry taxonomy
+in the abstract. Populate this from observed US noise as niches come through.
 
-NOTE: Omit person-level keyword filter in People Search. Raises contacts from ~40 to ~80-120.
+Record entries as: `| industry tag | what it actually brings | action |`
 
----
-
-### NICHE 4 -- Commercial HVAC (DISCARDED, 16 companies)
-
-Spanish HVAC installers classify under construction, mechanical engineering, facilities services.
-The enum "heating, ventilation, and air conditioning (hvac)" has near-zero Spanish company adoption.
-Structurally unfixable. Do not attempt.
-
----
-
-### NICHE 5 -- Customs Brokerage / Import-Export Consulting (DISCARDED, 82 companies)
-
-"international trade and development" conflates customs service providers with their clients
-(importers/exporters of goods). Cannot separate the two. Structurally unfixable.
-
----
-
-### NICHE 6 -- Payroll & Accounting Outsourcing (Mid-Market)
-Status: IN PROGRESS | Pool: ~285 companies | Round 1 quality: ~64%
-
-  Employees:        15-150
-  Industry include: accounting, bookkeeping and payroll, financial services,
-                    outsourcing and offshoring consulting, business consulting and services,
-                    human resources services
-  Industry exclude: individual and family services, home services, staffing and recruiting,
-                    investment management, information services, software development,
-                    enterprise software
-  Type exclude:     government_agency, non_profit
-  Keywords (SMART): asesoria laboral, gestoria, nominas, outsourcing contabilidad,
-                    asesoria contable, gestion nominas, contabilidad externalizada,
-                    asesoria fiscal empresas, payroll outsourcing, accounting outsourcing
-  Sources:          NAME, KEYWORD, SEO, DESCRIPTION, INDUSTRY
-
-Noise patterns seen:
-- Software vendors (DELSOL, Softwariza3) -- classify under business consulting and services
-- Government audit bodies (Camara de Cuentas) -- use excludeType: government_agency
-- Credit data firms (Experian/axesor) -- exclude information services
-
----
-
-## Industry Noise Encyclopedia -- Spain
+Generic exclusions that hold up across most B2B niches regardless of market:
 
 | Industry tag | What it actually brings | Action |
 |---|---|---|
-| environmental services | Waste mgmt, environmental remediation | Always exclude for cleaning niches |
-| environmental engineering | Mixed: good (industrial cleaning specialists like DEYSE) + bad (soil remediation) | Use with caution |
-| individual and family services | Domestic cleaners, home care | Always exclude for B2B |
-| home services | Residential services | Always exclude for B2B |
+| individual and family services | Consumer/domestic services | Exclude for any B2B niche |
+| home services | Residential services | Exclude for any B2B niche |
 | staffing and recruiting | Temp agencies, headhunters | Exclude for outsourcing/consulting niches |
-| investment management | Asset managers, wealth managers | Exclude for financial consulting niches |
-| information services | Credit data, business intelligence (Experian/axesor type) | Exclude for accounting/consulting niches |
-| software development | Software vendors that sell TO asesorias | Exclude when targeting pure asesorias |
-| enterprise software | Same pattern | Exclude together with software development |
-| hospitals and health care | Hospitals, clinics | Exclude for PRL niche |
-| wellness and fitness services | Gyms, wellness centers | Exclude for PRL niche |
-| international trade and development | Conflates customs brokers + their clients | Unfixable for customs brokerage niche |
-| heating ventilation and air conditioning hvac | Very low Spanish company adoption | Insufficient for HVAC niche in Spain |
+| software development / enterprise software | Vendors selling TO the niche, not the niche | Exclude when targeting service firms |
+| information services | Credit bureaus, data brokers | Exclude for finance/consulting niches |
+| non_profit / government_agency (type) | Associations, public bodies | excludeType whenever the industry pool is public-sector adjacent |
 
 ---
 
@@ -394,41 +373,32 @@ Start: SMART
 STRICT is a last resort: it collapses pools hard and is only worth trying on a niche defined by
 an exact term of art (an acronym, a certification, a regulated designation).
 
-Real-world example (industrial cleaning Spain):
-- SMART generic: 116 results @ 44% quality
-- WORD specific: 22 results @ 70% quality -- too few companies
-- SMART specific (HACCP, alimentaria, farmaceutica): 15 results @ 80% -- niche structurally thin
+Observed keyword-collapse pattern (vertical-ERP niche, 15-250 employees, 2026-07-30):
+- No keywords: 2,099 companies
+- SMART + all 5 sources, four on-target phrases: 36 companies
+- A 98% pool collapse. Below the floor, so that niche ran KEYWORD-FREE and the
+  sub-specialism was applied by reading each company individually, not by the keyword filter.
 
-Real-world example (ERP industrial Spain, 15-250 employees, 2026-07-30):
-- No keywords: 2.099 companies
-- SMART + all 5 sources (erp industrial, mes, software para fabricacion, erp vertical): 36
-- A 98% pool collapse. Below the 200 floor, so this niche runs KEYWORD-FREE and the
-  sub-specialism gets applied by reading each company individually, not by the keyword filter.
-
-Conclusion: keyword mode is often not the root cause. Thin niche coverage in AI ARK is.
-Keywords narrow far harder than they sharpen -- always measure the keyword-free pool first.
+Conclusion: keyword mode is usually not the root cause. Keywords narrow far harder than
+they sharpen -- always measure the keyword-free pool first, every niche, and report both
+numbers. A collapse of this shape means the keyword filter is wrong for the niche, not that
+the niche is absent.
 
 ---
 
 ## Substitute Niche Selection Protocol
 
-When original niches fail (<200 companies), select substitutes from scored niche dataset:
+When a niche fails the 1,500-company floor, select a substitute against these criteria, in order:
 
-Selection criteria (in order):
 1. Primary channel must include Cold Email or LinkedIn
-2. LTV >= 10000 EUR
-3. High AI ARK Spain coverage probability:
-   - Financial services (insurance, accounting): very high
-   - Real estate / property management: very high
-   - Corporate training / B2B education: high
-   - HVAC installers: very low (confirmed failure)
-   - Customs brokerage: low (confirmed failure)
+2. LTV >= $15,000 USD (matches `/outbound-viability-check`'s ideal band)
+3. Company self-classification is reliable on LinkedIn — trades that describe themselves
+   plainly in their company name or description index far better than ones that don't
 4. Sort by composite score among qualifying niches
 
-Confirmed substitutes for Spain (ordered by confidence):
-1. Payroll & Accounting Outsourcing -- score 7.94, est. 400-600 companies
-2. Business Insurance Brokerage (Commercial Lines) -- score 7.74, est. 300-500 companies
-3. Property Management Companies -- score 7.68, est. 500-800 companies
+Before discarding a niche as too thin, confirm the keyword-free baseline was measured
+(Step 7 baseline rule). Most apparent thinness in this pipeline has been keyword collapse,
+not genuine absence of companies.
 
 ---
 
@@ -442,7 +412,7 @@ Confirmed substitutes for Spain (ordered by confidence):
 - No JSON during iteration: plain English only during the loop.
 - JSON only on explicit user request after handoff.
 - Surface totalElements exactly, always.
-- Bilingual keywords for Spain: ES + EN, all 5 sources by default.
+- English keywords for the US, all 5 sources by default. Add a second language only when the target market actually needs it.
 - Keyword filter is a THREE-param call: `keyword` + `keywordMode` + `keywordSources`. Never
   send one without the other two. `keywordSources` has no default and omitting it fails.
 - A `401 service unavailable` on a keyword search means a malformed keyword filter, not an

@@ -113,7 +113,7 @@ Skip domains where `fetch_status != ok` or no cache entry exists, unless specifi
 ─────────────────────────────────────────────────────
 Domain:     kivnon.com
 Company:    Kivnon
-Niche:      Automatización Industrial Spain
+Niche:      Industrial Automation US
 Metadata:   industry=Automation | size=51-200   ← secondary; trust website over this
 Fetch:      ok | 5,842 chars cached
 
@@ -147,7 +147,7 @@ Save a round summary to `output/icp_review/<niche-slug>_tuning.md`.
 
 10 edge-case companies only. Focus on:
 - Aerospace / defense / military lean
-- Public-sector / government / centros tecnológicos
+- Public-sector / government / research institutes
 - Adjacent tech (office RPA vs factory automation, smart city vs industrial)
 - Ecommerce signals (tienda online, carrito)
 - Metadata-website disagreements (CSV says "manufacturing" but site is a distributor, or vice versa)
@@ -226,7 +226,7 @@ Save QA findings to `output/icp_review/<niche-slug>_qa_spotcheck.md`.
 - **Trust website over metadata.** The prompt must explicitly instruct this. CSV fields like `industry` and `company_size` are secondary.
 - **Return only JSON.** No preamble, no explanation outside the JSON block.
 - **One prompt per niche.** Do not share prompts across niches. Do not run a niche-specific prompt against a different list.
-- **Version the prompt.** The `prompt_version` field in the JSON output must match the niche slug + version (e.g., `b2b-saas-spain-v1`). Increment on re-submit after corrections.
+- **Version the prompt.** The `prompt_version` field in the JSON output must match the niche slug + version (e.g., `b2b-saas-us-v1`). Increment on re-submit after corrections.
 
 ## Common mistakes
 

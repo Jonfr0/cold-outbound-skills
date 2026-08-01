@@ -203,9 +203,9 @@ $PIPELINE_ROOT/profiles/niches/<slug>/campaign-strategy.md            # for a bu
 
 ## Examples
 
-**List already built — Marketing Agencies Spain (817 leads)**
+**List already built — Marketing Agencies US (817 leads)**
 
-Batch 3: user confirms `output/niches/marketing-agencies-spain/stage4_passed.csv` exists, through Stage 4. Batch 4: skill pre-fills schema, user confirms `stage2_content_cache.json` is populated. Phase 2 summary: 817 leads, title_clean + website cache available, no tech stack or funding data. Phase 3: 17 campaigns. Creative Ideas leads ("Noticed on your site you serve e-commerce clients — we could build you a list of 300 e-commerce decision-makers in 2 weeks"). Recommends Creative Ideas first. Ends: "Run `/cold-email-generator` for Creative Ideas on `output/niches/marketing-agencies-spain/stage4_passed.csv`."
+Batch 3: user confirms `output/niches/marketing-agencies-us/stage4_passed.csv` exists, through Stage 4. Batch 4: skill pre-fills schema, user confirms `stage2_content_cache.json` is populated. Phase 2 summary: 817 leads, title_clean + website cache available, no tech stack or funding data. Phase 3: 17 campaigns. Creative Ideas leads ("Noticed on your site you serve e-commerce clients — we could build you a list of 300 e-commerce decision-makers in 2 weeks"). Recommends Creative Ideas first. Ends: "Run `/cold-email-generator` for Creative Ideas on `output/niches/marketing-agencies-us/stage4_passed.csv`."
 
 **No list yet — new niche**
 
@@ -223,7 +223,7 @@ Use these to push past the obvious campaign angles. Every idea must still pass t
 4. **Segment by what they sell, not what they are.** Two agencies in the same AI ARK industry may sell to e-commerce vs. B2B SaaS — the website cache tells you which; pitch their buyer, not them.
 5. **Use their own channel against the gap.** If the niche visibly relies on one acquisition channel (referrals, trade shows, Google Ads), pitch the channel they're missing.
 6. **Team-structure detection.** Titles in the people list reveal structure: no SDRs at a 50-person B2B company → outbound gap; multiple "Customer Success" titles → retention-heavy, pitch new-logo acquisition.
-7. **Borrow proof across the niche.** One strong result inside the niche anchors every campaign to that niche's own vocabulary ("we did X for another <niche> company in Spain").
+7. **Borrow proof across the niche.** One strong result inside the niche anchors every campaign to that niche's own vocabulary ("we did X for another <niche> company").
 
 ---
 

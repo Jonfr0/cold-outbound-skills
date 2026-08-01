@@ -2,7 +2,7 @@
 
 A practical Agent Skills library for running B2B cold outbound with AI assistance.
 
-These skills are operational playbooks for agents in Claude Code or Cursor. They cover the full pipeline: market viability → list building → ICP gating → copy → compliance → Smartlead launch → measurement. Built around a Spain-focused cold outbound agency workflow; most skills are reusable by any B2B operator who wants a structured, quality-gated process.
+These skills are operational playbooks for agents in Claude Code or Cursor. They cover the full pipeline: market viability → list building → ICP gating → copy → compliance → Smartlead launch → measurement. Built around a US-market cold outbound agency workflow; most skills are reusable by any B2B operator who wants a structured, quality-gated process.
 
 They are not a magic send button. A human reviews strategy, copy, compliance, and Smartlead campaign drafts before anything goes live. Campaigns are always created as DRAFT.
 
@@ -60,7 +60,7 @@ flowchart LR
   copy[8 cold-email-generator]
   personalize[9 cold-email-personalization]
   spam[10 spam-word-checker]
-  compliance[11 gdpr-compliance-check]
+  compliance[11 outbound-compliance-check]
   replyBot[12 reply-bot-onboarding]
   send[13 smartlead-campaign-upload-public]
   measure[14 positive-reply-scoring]
@@ -101,7 +101,8 @@ Each stage is owned by exactly one skill. Helpers attach to a stage; ops skills 
 | 10 | `/spam-word-checker` | Always-on banned-word and deliverability guardrails for all copy. |
 | 10h | `/smartlead-spintax` | Helper: deliverability spintax after copy is approved. |
 | 10h | `/smartlead-liquid-syntax` | Helper: conditional logic and fallbacks for missing fields. |
-| 11 | `/gdpr-compliance-check` | Spain/EU screen: GDPR legitimate interest, LSSI-CE, AI Act disclosure, LIA on file. |
+| 11 | `/outbound-compliance-check` | **Default gate.** US/CAN-SPAM screen: market gate, list provenance, postal address, opt-out mechanics. Blocks CA/UK/AU. |
+| 11-EU | `/gdpr-compliance-check` | Optional EU branch: GDPR legitimate interest, LSSI-CE, AI Act disclosure, LIA on file. Only for EU/EEA campaigns. |
 | 12 | `/reply-bot-onboarding` | Client reply profile, booking link, voice, escalation rules before launch. |
 | 13 | `/smartlead-campaign-upload-public` | Copy + verified CSV → Smartlead DRAFT campaign (auto-pause, reply AI, bounce protection preconfigured). |
 | 14 | `/positive-reply-scoring` | Classify replies, compute positive reply rate (the north-star metric). |
@@ -149,7 +150,9 @@ Then invoke by name in chat: `/outbound-viability-check`, `/cold-email-generator
 
 ## Compliance and safety
 
-These skills are operational guidance, not legal advice. The GDPR/LSSI-CE skill is a structured pre-send screen and documentation aid; it does not guarantee legal compliance. Campaigns upload as DRAFT and a human presses Start. Always review data sources, unsubscribe mechanics, and local requirements before sending.
+These skills are operational guidance, not legal advice. Neither compliance skill guarantees legal compliance; both are structured pre-send screens and documentation aids. Campaigns upload as DRAFT and a human presses Start. Always review data sources, unsubscribe mechanics, and local requirements before sending.
+
+**Market scope.** This pipeline targets the **United States** and screens against **CAN-SPAM** via `/outbound-compliance-check`. Canada (CASL), the UK (PECR + UK GDPR), and Australia (Spam Act 2003) all require consent *before* the first message and are **not sendable** by this pipeline — do not assume a shared English language means a shared legal regime. EU/EEA campaigns route to `/gdpr-compliance-check` instead. See `skills/outbound-compliance-check/references/regime-matrix.md`.
 
 ## Contributing
 

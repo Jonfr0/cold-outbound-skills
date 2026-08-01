@@ -529,7 +529,7 @@ For every non-standard variable, specify:
 
 **Example of a well-defined variable:**
 
-> `{{situationLine}}` — Data: `title_clean` + `company_size`. Job: calls out the founder's pipeline dependency on trade shows and referrals so the pitch ("we can fix that") is immediately relevant. Must not describe the product. Format: 1 sentence, ≤18 words, Spanish. Reader effect: "they know my situation."
+> `{{situationLine}}` — Data: `title_clean` + `company_size`. Job: calls out the founder's pipeline dependency on trade shows and referrals so the pitch ("we can fix that") is immediately relevant. Must not describe the product. Format: 1 sentence, ≤18 words, US English. Reader effect: "they know my situation."
 
 **Example of an undefined variable that will fail:**
 

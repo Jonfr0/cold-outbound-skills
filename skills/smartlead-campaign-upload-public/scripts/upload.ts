@@ -434,7 +434,7 @@ async function main() {
     send_as_plain_text: false,
     enable_ai_esp_matching: true,
     follow_up_percentage: 50,
-    unsubscribe_text: "darme de baja",
+    unsubscribe_text: "unsubscribe",
     auto_pause_domain_leads_on_reply: true,
     ai_categorisation_options: [1, 4, 5, 6, 7],
     bounce_autopause_threshold: "5",
