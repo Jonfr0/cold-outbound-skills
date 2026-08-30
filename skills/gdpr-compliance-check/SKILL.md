@@ -11,8 +11,10 @@ description: >
   human-oversight obligations, updates the sequence with Smartlead-compatible AI
   disclosure footers when legally required, and saves a Legitimate Interest Assessment
   (LIA) per campaign for audit trail. **Europe-only — this is the optional EU branch, not
-  the default gate.** Use it only when a campaign targets EU/EEA recipients. For US
-  campaigns use `/outbound-compliance-check` instead. Trigger on "validate GDPR," "GDPR
+  the default gate.** Use it only when a campaign targets EU/EEA recipients **other than
+  Ireland**. US, UK and Irish campaigns are screened by `/outbound-compliance-check`, the
+  Anglosphere gate. This skill remains the home of the LIA template, which UK and Irish
+  campaigns still need. Trigger on "validate GDPR," "GDPR
   check," "EU compliance," "AI Act outreach compliance," "run an LIA," mentions of
   LSSI-CE, AEPD, ePrivacy, Lista Robinson, legitimate interest, or a campaign targeting
   any European market. A structured screen, not a legal opinion — never issues
@@ -22,8 +24,20 @@ description: >
 # GDPR / LSSI-CE Compliance Check
 
 **Optional EU branch.** The default compliance gate in this pipeline is
-`/outbound-compliance-check` (US / CAN-SPAM). Use this skill instead when, and only when,
-a campaign targets EU/EEA recipients.
+`/outbound-compliance-check`, which since 2026-08-30 is an Anglosphere gate screening the
+US (CAN-SPAM), the UK (PECR reg. 22 + UK GDPR) and **Ireland** (S.I. 336/2011 reg. 13 +
+GDPR + EU AI Act). Use this skill instead when, and only when, a campaign targets EU/EEA
+recipients **outside Ireland**.
+
+**Two things still route back here from a UK or Irish campaign**, because the Anglosphere
+gate references them rather than duplicating them:
+- **the LIA** — Layer 3's legitimate-interest machinery transfers to UK GDPR essentially
+  unchanged, and applies to Ireland as GDPR proper. A UK/IE send with no LIA is a fail.
+- **the AI Act disclosure wording and Smartlead-compatible footer format** in Layer 5 —
+  needed for Ireland (an EU member state), not for the UK, which did not adopt the AI Act.
+
+Do **not** run this skill's market/ePrivacy layers on an Irish campaign; Ireland's reg. 13
+screen lives in `/outbound-compliance-check` and the two would disagree.
 
 **Pipeline position:** runs after `cold-email-generator`, before uploading to Smartlead.
 
@@ -274,7 +288,10 @@ brief that needed correcting, and it's the single most common shortcut agencies 
 **Any other European market** — read `references/country-notes.md` before scoring.
 It covers Germany, Belgium, Austria, France, the Netherlands, Italy, Ireland, Poland,
 and the UK. Only load it when a campaign actually targets one of those markets — don't
-pull it in for Spain-only campaigns.
+pull it in for Spain-only campaigns. **Its Ireland and UK sections are now superseded by
+`/outbound-compliance-check` and its `references/regime-matrix.md`** — read those two
+instead for either market; the notes here predate the Anglosphere gate and are kept only
+for the other seven countries.
 
 ---
 
