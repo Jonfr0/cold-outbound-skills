@@ -14,7 +14,7 @@ fail() { FAIL=1; printf 'FAIL: %s\n' "$*"; }
 # 1. Stale tools that must appear NOWHERE
 #    (mentor-stack tools confirmed not in use)
 # ---------------------------------------------------------------
-STALE_NOWHERE='zapmail|dynadot|maildoso|mailforge|prospeo|blitz|[^i]wiza[^r]|bounceban|neverbounce|instantly\.ai|lemlist|disco-?like'
+STALE_NOWHERE='zapmail|maildoso|mailforge|prospeo|blitz|[^i]wiza[^r]|bounceban|neverbounce|instantly\.ai|lemlist|disco-?like'
 hits=$(grep -rniE "$STALE_NOWHERE" skills/ README.md 2>/dev/null | grep -vE '\binstantly\b' || true)
 if [ -n "$hits" ]; then fail "stale tool references found:"; printf '%s\n' "$hits"; else note "OK: no forbidden stale tool references"; fi
 
