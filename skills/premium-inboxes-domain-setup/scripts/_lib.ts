@@ -44,6 +44,17 @@ export function readDomains(path: string): string[] {
   return [...seen];
 }
 
+/** .com only: .co costs ~3x to renew on Dynadot and other TLDs hurt deliverability. Exits on anything else. */
+export function readComDomains(path: string): string[] {
+  const domains = readDomains(path);
+  const bad = domains.filter((d) => !/^[a-z0-9-]+\.com$/.test(d));
+  if (bad.length) {
+    console.error(`Only .com domains are allowed. Remove these from ${path}: ${bad.join(", ")}`);
+    process.exit(1);
+  }
+  return domains;
+}
+
 export function writeOut(path: string, text: string) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, text);

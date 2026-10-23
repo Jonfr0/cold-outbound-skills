@@ -17,7 +17,7 @@
  * Do not place the Premium Inboxes order until every zone is active.
  */
 
-import { cloudflare, dynadot, hasFlag, parseFlag, readDomains, requireEnv, sleep } from "./_lib";
+import { cloudflare, dynadot, hasFlag, parseFlag, readComDomains, requireEnv, sleep } from "./_lib";
 
 async function findZone(name: string): Promise<any | null> {
   const res = await cloudflare("GET", `/zones?name=${encodeURIComponent(name)}`);
@@ -31,7 +31,7 @@ async function main() {
     console.error("Usage: --in=registered.txt [--confirm | --check]");
     process.exit(1);
   }
-  const domains = readDomains(inPath);
+  const domains = readComDomains(inPath);
 
   if (hasFlag(args, "--check")) {
     let active = 0;

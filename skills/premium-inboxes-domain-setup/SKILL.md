@@ -1,6 +1,6 @@
 ---
 name: premium-inboxes-domain-setup
-description: End-to-end sending infrastructure for cold email - generate lookalike domains, check and buy them on Dynadot, move their DNS to Cloudflare, then order Google Workspace inboxes from Premium Inboxes on those domains. Every step that spends money is a dry run until the operator passes --confirm. Use when someone says "buy domains", "set up inboxes", "order inboxes from Premium Inboxes", "provision sending infrastructure", "new domains for a client", or "refill the insurance pool".
+description: End-to-end sending infrastructure for cold email - generate lookalike .com domains, check and buy them on Dynadot, move their DNS to Cloudflare, then order Google Workspace inboxes from Premium Inboxes on those domains. Every step that spends money is a dry run until the operator passes --confirm. Use when someone says "buy domains", "set up inboxes", "order inboxes from Premium Inboxes", "provision sending infrastructure", "new domains for a client", or "refill the insurance pool".
 ---
 
 # Domain + Inbox Setup: Dynadot → Cloudflare → Premium Inboxes
@@ -10,6 +10,8 @@ Buys sending domains on Dynadot, hosts their DNS on Cloudflare, and orders Googl
 **Why Cloudflare sits in the middle.** Premium Inboxes configures DNS by logging into the domain's DNS host. Its API documents Cloudflare, Namecheap, GoDaddy and Porkbun as hosts, and Dynadot is not on that list. So the domains are registered on Dynadot and their nameservers point at Cloudflare. If Premium Inboxes confirms it accepts Dynadot directly, steps 4–5 can be dropped.
 
 **Google only.** Every order uses `emailProvider: "Google"`. Do not order Microsoft or Azure inboxes with this skill.
+
+**.com only.** Every script refuses any other TLD. On Dynadot a `.com` costs $10.88 to register and to renew, while `.co` is $15.50 to register and $31.20 a year to renew.
 
 ---
 
@@ -76,12 +78,12 @@ Run every command from this skill's folder (`npx tsx scripts/<name>.ts`). Workin
 ### 1. Generate candidates
 
 ```bash
-npx tsx scripts/generate-candidates.ts --brand=revprocess --tlds=com,co \
+npx tsx scripts/generate-candidates.ts --brand=revprocess \
   --exclude=revprocess.com,revprocesshq.com \
   --out=~/cold-email-ai-skills/profiles/<client-slug>/infra/candidates.txt
 ```
 
-Tier 1 is prefix + brand (`getrevprocess.com`), tier 2 is brand + suffix (`revprocesshq.co`). Names over 20 characters and blocklisted substrings are dropped. Only `.com` and `.co`. Never emit the main brand domains.
+Tier 1 is prefix + brand (`getrevprocess.com`), tier 2 is brand + suffix (`revprocesshub.com`). Names over 20 characters and blocklisted substrings are dropped. Every candidate is `.com`. Never emit the main brand domains.
 
 ### 2. Check availability
 
@@ -89,7 +91,12 @@ Tier 1 is prefix + brand (`getrevprocess.com`), tier 2 is brand + suffix (`revpr
 npx tsx scripts/check-availability.ts --in=.../infra/candidates.txt --max-price=15 --out=.../infra/available.csv
 ```
 
-Prints the first result's raw shape so you can see which price field Dynadot returned. Rows marked `over-cap` are available but cost more than `--max-price`.
+Rows marked `over-cap` are available but their 1-year registration or renewal price is above `--max-price`. The CSV has both prices.
+
+The script stays inside Dynadot's limits on its own:
+- **Batch size.** Dynadot caps domains per search by the account's price level (5 at the base level). The default batch is 5. If Dynadot refuses a batch as too large, the script reads the allowed maximum from the error, shrinks the batch and retries.
+- **No `timeout` parameter.** Dynadot refuses it (401) on accounts outside its canary test.
+- **Pacing.** 1 second between requests, so 80 candidates take about 20 seconds.
 
 ### 3. Pick the final list
 
@@ -102,7 +109,7 @@ npx tsx scripts/register-domains.ts --in=.../infra/domains.txt              # ba
 npx tsx scripts/register-domains.ts --in=.../infra/domains.txt --confirm    # buys
 ```
 
-Before running, check the Dynadot site for a running `.com` or `.co` sale and pass its code with `--coupon`. Each domain registers for 1 year with privacy on full, using the account's default contact unless you pass `--contact-id`. Successes go to `infra/registered.txt`.
+Before running, top up the Dynadot account balance (API registrations draw from the balance, not a saved card) and check the Dynadot site for a running `.com` sale and pass its code with `--coupon`. Each domain registers for 1 year with privacy on full, using the account's default contact unless you pass `--contact-id`. Successes go to `infra/registered.txt`.
 
 ### 5. Move DNS to Cloudflare
 
@@ -149,7 +156,7 @@ Premium Inboxes quotes delivery in under 6 hours. An order with `issues` needs a
 
 | Setting | Value |
 |---|---|
-| Domains | 26 `.com` / `.co` lookalikes; never revprocess.com or revprocesshq.com |
+| Domains | 26 `.com` lookalikes at $10.88 each; never revprocess.com or revprocesshq.com |
 | Inboxes | 52 Google Workspace, 2 per domain, under a real person's name |
 | Pools | 21 domains (42 inboxes) active, 5 domains (10 inboxes) insurance; tag after delivery |
 | Redirect | `www.revprocess.com` |
@@ -163,7 +170,6 @@ These come from reading the API docs, not from a live run. The 1-domain test ord
 
 | Item | Where it shows up |
 |---|---|
-| Dynadot price field name in bulk search | step 2 prints the raw result shape |
 | Dynadot balance field in account info | step 4 prints whatever comes back |
 | Premium Inboxes accepting Dynadot as a host (would remove Cloudflare) | ask support |
 | `domains` separator in the purchase body | test order |
@@ -174,11 +180,12 @@ These come from reading the API docs, not from a live run. The 1-domain test ord
 
 ## Gotchas
 
-1. **The Dynadot signature covers the exact query string.** `check-availability.ts` keeps the commas in `domain_name_list` literal. Encoding them changes the string and the signature fails.
-2. **Dynadot can return HTTP 200 with a failure inside.** `_lib.ts` treats any body `code` other than 200 as an error.
-3. **Cloudflare zones start `pending`.** They turn `active` only after the registry serves the new nameservers. Ordering inboxes before then fails Premium Inboxes' DNS setup.
-4. **One token per agency.** A new Premium Inboxes token invalidates the old one, so rotate it in `.env` at the same time.
-5. **Rate limit.** Premium Inboxes allows 100 requests a minute per token. The scripts back off on 429 using `Retry-After`.
+1. **A new Dynadot API IP takes 15–20 minutes to activate.** Until then every call answers 401 "API key is invalid". Home IPs change, so after a 401 check `curl -s https://api.ipify.org` against the key's allowlist.
+2. **The Dynadot signature covers the exact query string.** `check-availability.ts` keeps the commas in `domain_name_list` literal. Encoding them changes the string and the signature fails.
+3. **Dynadot can return HTTP 200 with a failure inside.** `_lib.ts` treats any body `code` other than 200 as an error.
+4. **Cloudflare zones start `pending`.** They turn `active` only after the registry serves the new nameservers. Ordering inboxes before then fails Premium Inboxes' DNS setup.
+5. **One token per agency.** A new Premium Inboxes token invalidates the old one, so rotate it in `.env` at the same time.
+6. **Rate limit.** Premium Inboxes allows 100 requests a minute per token. The scripts back off on 429 using `Retry-After`.
 
 ## Related skills
 
