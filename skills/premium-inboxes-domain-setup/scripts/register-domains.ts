@@ -21,7 +21,7 @@
  */
 
 import { dirname, join } from "path";
-import { dynadot, hasFlag, parseFlag, readDomains, sleep, writeOut } from "./_lib";
+import { dynadot, hasFlag, parseFlag, readComDomains, sleep, writeOut } from "./_lib";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -34,7 +34,7 @@ async function main() {
   const contactId = parseFlag(args, "--contact-id");
   const coupon = parseFlag(args, "--coupon");
   const outPath = parseFlag(args, "--out") ?? join(dirname(inPath), "registered.txt");
-  const domains = readDomains(inPath);
+  const domains = readComDomains(inPath);
 
   const info = await dynadot("GET", "/restful/v2/accounts/info");
   console.log(`Dynadot account balance: ${JSON.stringify(info?.data?.account_info?.balance_list ?? info?.data ?? info)}`);

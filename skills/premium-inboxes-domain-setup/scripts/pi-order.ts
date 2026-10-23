@@ -24,7 +24,7 @@
  */
 
 import { dirname, join } from "path";
-import { hasFlag, mask, parseFlag, pi, readDomains, requireEnv, writeOut } from "./_lib";
+import { hasFlag, mask, parseFlag, pi, readComDomains, requireEnv, writeOut } from "./_lib";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -45,7 +45,7 @@ async function main() {
 
   const skip = Number(parseFlag(args, "--skip") ?? 0);
   const limit = parseFlag(args, "--limit");
-  let domains = readDomains(inPath).slice(skip);
+  let domains = readComDomains(inPath).slice(skip);
   if (limit) domains = domains.slice(0, Number(limit));
   if (!domains.length) {
     console.error("No domains left after --skip/--limit.");
