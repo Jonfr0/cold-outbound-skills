@@ -17,9 +17,11 @@ They are not a magic send button. A human reviews strategy, copy, compliance, an
 | Email-finder fallbacks | Findymail / FullEnrich / LeadMagic / Dropcontact — optional engine steps, skipped when the API key is absent |
 | Copy & classification | Anthropic Claude |
 | Sending | Smartlead (only) |
+| Domains | Dynadot (registrar) + Cloudflare (DNS host) |
+| Inboxes | Premium Inboxes, Google Workspace only |
 | State / runtime | Supabase, Hermes (VPS agent runtime) |
 
-Domain/inbox provider is deliberately unspecified — skills use provider-neutral wording (check your provider's DKIM selector, SPF include, etc.).
+Domains are bought on Dynadot with DNS on Cloudflare, and inboxes come from Premium Inboxes (Google only) through `/premium-inboxes-domain-setup`. Other skills keep provider-neutral wording (check your provider's DKIM selector, SPF include, etc.).
 
 ## Two roots (read this first)
 
@@ -42,6 +44,9 @@ Set in the engine root `.env` (Python stages) or exported in the shell (TypeScri
 | `MILLIONVERIFIER_API_KEY` | MillionVerifier | outbound-list-waterfall stage 4 |
 | `FINDYMAIL_API_KEY`, `FULLENRICH_API_KEY`, `LEADMAGIC_API_KEY`, `DROPCONTACT_API_KEY` | optional finder fallbacks | stage4_waterfall.py (steps auto-skip if unset) |
 | `SENDER_FIRST_NAME/LAST_NAME/TITLE/COMPANY_NAME/PHYSICAL_ADDRESS` | signatures | smartlead-inbox-manager set-signatures.ts |
+| `DYNADOT_API_KEY`, `DYNADOT_API_SECRET` | Dynadot | premium-inboxes-domain-setup |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_LOGIN_EMAIL`, `CLOUDFLARE_LOGIN_PASSWORD` | Cloudflare | premium-inboxes-domain-setup |
+| `PREMIUM_INBOXES_API_TOKEN`, `PREMIUM_INBOXES_WORKSPACE_ID` | Premium Inboxes | premium-inboxes-domain-setup |
 | `PIPELINE_ROOT` | engine workspace location | all script-invoking skills (default `~/Desktop/project`) |
 
 AI ARK is accessed through its MCP server, not an env var.
@@ -80,6 +85,7 @@ Each stage is owned by exactly one skill. Helpers attach to a stage; ops skills 
 - **"Upload the campaign"** → `/smartlead-campaign-upload-public` (always DRAFT)
 - **"Is the campaign working?"** → `/positive-reply-scoring`
 - **"Something broke / spam / bounces"** → `/deliverability-incident-response`; scheduled health checks → `/email-deliverability-audit`
+- **"Buy domains / set up inboxes / refill the insurance pool"** → `/premium-inboxes-domain-setup` (Dynadot → Cloudflare → Premium Inboxes, dry run until `--confirm`)
 - **"Is my domain blacklisted / why am I on SURBL / check domain reputation"** → `/domain-guardian` (free DNS/RBL + auth check, pre-launch and incident)
 - **"What should I do this week?"** → `/cold-email-weekly-rhythm`
 
@@ -107,6 +113,7 @@ Each stage is owned by exactly one skill. Helpers attach to a stage; ops skills 
 | 13 | `/smartlead-campaign-upload-public` | Copy + verified CSV → Smartlead DRAFT campaign (auto-pause, reply AI, bounce protection preconfigured). |
 | 14 | `/positive-reply-scoring` | Classify replies, compute positive reply rate (the north-star metric). |
 | Ops | `/smartlead-api` | Endpoint reference (not user-invocable). |
+| Ops | `/premium-inboxes-domain-setup` | Buy domains on Dynadot, host DNS on Cloudflare, order Google inboxes from Premium Inboxes. |
 | Ops | `/smartlead-inbox-manager` | Warmup, signatures, active/insurance tags, inbox health. |
 | Ops | `/email-deliverability-audit` | Auth + inbox health + performance audit; weekly/monthly. |
 | Ops | `/deliverability-incident-response` | Triage decision trees when deliverability breaks. |
