@@ -1,23 +1,46 @@
 #!/usr/bin/env tsx
 /**
- * Report Premium Inboxes orders and email accounts. Read-only.
+ * Verify a manual Premium Inboxes purchase. Read-only: this skill never orders inboxes.
  *
  * Usage:
  *   export PREMIUM_INBOXES_API_TOKEN=...
- *   npx tsx scripts/pi-status.ts                              # orders: status, issues, inbox counts
- *   npx tsx scripts/pi-status.ts --accounts --out=infra/inboxes.csv   # every inbox: email,domain,status
+ *   npx tsx scripts/pi-status.ts                                       # orders: status, issues, inbox counts
+ *   npx tsx scripts/pi-status.ts --in=infra/registered.txt             # every domain has its inboxes?
+ *   npx tsx scripts/pi-status.ts --accounts --out=infra/inboxes.csv    # every inbox: email,domain,status
+ *
+ * Flags:
+ *   --in=path                  domains that should have inboxes; reports missing or short domains
+ *   --inboxes-per-domain=2     expected inboxes per domain with --in (default 2)
+ *   --accounts / --out=path    export the inbox list
  *
  * Order responses include inbox passwords. This script never prints or writes them.
  */
 
-import { hasFlag, parseFlag, pi, writeOut } from "./_lib";
+import { hasFlag, parseFlag, pi, readComDomains, writeOut } from "./_lib";
 
 async function main() {
   const args = process.argv.slice(2);
+  const inPath = parseFlag(args, "--in");
 
-  if (hasFlag(args, "--accounts")) {
+  if (hasFlag(args, "--accounts") || inPath) {
     const res = await pi("GET", "/client/email-account");
     const accounts: any[] = res?.emailAccounts ?? [];
+
+    if (inPath) {
+      const perDomain = Number(parseFlag(args, "--inboxes-per-domain") ?? 2);
+      const want = readComDomains(inPath);
+      let ok = 0;
+      for (const d of want) {
+        const mine = accounts.filter((a) => String(a.domain).toLowerCase() === d);
+        const statuses = [...new Set(mine.map((a) => a.status))].join("/") || "-";
+        const good = mine.length >= perDomain;
+        if (good) ok++;
+        console.log(`  ${good ? "OK      " : "SHORT   "} ${d.padEnd(26)} ${mine.length}/${perDomain} inboxes  ${statuses}`);
+      }
+      console.log(`\n${ok}/${want.length} domains have ${perDomain} inboxes. ${accounts.length} inbox(es) in the account.`);
+      if (!hasFlag(args, "--accounts")) return;
+    }
+
     const rows = ["email,domain,status,orderId,createdAt"];
     for (const a of accounts) rows.push([a.email, a.domain, a.status, a.orderId, a.createdAt].join(","));
     const out = parseFlag(args, "--out");
