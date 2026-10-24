@@ -67,9 +67,19 @@ export function mask(value: string | undefined): string {
 }
 
 /**
- * fetch + JSON with backoff on 429/5xx.
- * Writes that spend money (register, purchase) pass retry=false: a retried purchase can double-charge.
+ * Hard rule: this skill never buys anything. Domains and inboxes are bought by hand
+ * (Dynadot cart, Premium Inboxes checkout) and only verified here.
  */
+const PURCHASE_PATHS = [/\/register\b/, /\/renew\b/, /\/transfer\b/, /\/client\/purchase\b/, /\/client\/order\b/];
+
+function refusePurchase(method: string, pathAndQuery: string) {
+  const path = pathAndQuery.split("?")[0];
+  if (method !== "GET" && PURCHASE_PATHS.some((p) => p.test(path))) {
+    throw new Error(`Refused ${method} ${path}: this skill never buys domains or inboxes. Buy by hand, then verify.`);
+  }
+}
+
+/** fetch + JSON with backoff on 429/5xx. */
 export async function fetchJson(url: string, options: RequestInit = {}, retry = true, timeoutMs = 60_000): Promise<any> {
   for (let attempt = 0; attempt < (retry ? 5 : 1); attempt++) {
     const resp = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
@@ -94,6 +104,7 @@ export async function fetchJson(url: string, options: RequestInit = {}, retry = 
  * apiKey \n fullPathAndQuery \n requestId \n body)). Sent on every call; required on transactional ones.
  */
 export async function dynadot(method: string, pathAndQuery: string, body?: object, retry = true): Promise<any> {
+  refusePurchase(method, pathAndQuery);
   const { DYNADOT_API_KEY, DYNADOT_API_SECRET } = requireEnv("DYNADOT_API_KEY", "DYNADOT_API_SECRET");
   const requestId = randomUUID();
   const bodyText = body ? JSON.stringify(body) : "";
@@ -144,6 +155,7 @@ export async function cloudflare(method: string, path: string, body?: object): P
 // ---------------------------------------------------------------- Premium Inboxes
 
 export async function pi(method: string, path: string, body?: object, retry = true, timeoutMs = 60_000): Promise<any> {
+  refusePurchase(method, path);
   const { PREMIUM_INBOXES_API_TOKEN } = requireEnv("PREMIUM_INBOXES_API_TOKEN");
   const headers: Record<string, string> = {
     "x-api-token": PREMIUM_INBOXES_API_TOKEN,
